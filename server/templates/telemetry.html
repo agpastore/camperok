@@ -1,0 +1,24 @@
+{# Vista Energia con riepilogo delle sorgenti, grafici per intervallo e dettaglio paginato delle letture. #}{% extends "base.html" %}{% load static %}{% block title %}Energia · CamperOk{% endblock %}{% block styles %}<link rel="stylesheet" href="{% static 'fleet/telemetry.css' %}?v=20261101-02">
+{% endblock %}{% block content %}
+<div id="telemetry-app" data-device="{{ device.id }}">
+<div class="energy-heading"><div><h1>Energia</h1></div><button id="refresh-live" type="button">Aggiorna valori</button></div>
+<p id="live-status" class="energy-status" role="status">Caricamento degli ultimi valori…</p>
+<div id="live-sources" class="energy-sources"></div>
+<section class="energy-history">
+<h2 class="section-title">Storico</h2>
+<form id="energy-filter"><label>Apparato<select id="source" required disabled><option value="">In attesa dei dispositivi</option></select></label><label>Dal<input id="from-date" type="date" value="{{ today }}" required></label><label>Al<input id="to-date" type="date" value="{{ today }}" required></label><button id="load-history" type="submit" disabled>Mostra storico</button><div class="energy-shortcuts"><button type="button" data-days="1">Oggi</button><button type="button" data-days="7">7 giorni</button><button type="button" data-days="31">31 giorni</button></div></form>
+<p id="history-status" class="energy-status" role="status">Seleziona un apparato per consultare le misure.</p>
+<div id="history-stats" class="energy-stats"></div>
+<div id="energy-charts"></div>
+<p id="chart-note" class="energy-note">Tocca un grafico, o usa le frecce della tastiera, per leggere i valori.</p>
+</section>
+<details id="rows-panel" class="energy-table-section"><summary>Letture originali <span id="row-count" class="muted"></span></summary>
+<p id="rows-status" class="energy-status" role="status">Le letture si caricano all’apertura, 100 per pagina.</p>
+<div class="energy-table-scroll" tabindex="0" role="region" aria-label="Misure, tabella scorrevole"><table id="energy-table"><caption class="sr-only">Letture originali, dalla più recente; espandi Dettagli per tutte le misure e l’ora di ricezione.</caption><thead id="energy-table-head"></thead><tbody id="energy-table-body"></tbody></table></div>
+<div class="energy-pagination"><button id="previous-page" type="button" disabled>← Precedenti</button><span id="page-number">Pagina 1</span><button id="next-page" type="button" disabled>Successive →</button></div>
+</details>
+<details class="usage-note energy-explanation"><summary>Come leggere i valori</summary><p>«Non aggiornato» indica una misura più vecchia di 90 secondi: non significa necessariamente che l’apparato sia spento. SmartSolar misura la carica dai pannelli; IP22 quella erogata dal caricabatterie. La tensione mostrata è sul lato batteria. Le correnti dei Victron non rappresentano il saldo della batteria. Il BMS della batteria servizi misura corrente netta e carica: corrente positiva in carica, negativa in scarica.</p><p>«—» significa dato non disponibile, mentre «0» è una misura ricevuta. La potenza solare proviene dall’MPPT. La tensione dei pannelli non è ancora integrata.</p><p>I grafici mostrano medie per intervallo: le linee si interrompono nelle pause e nessuna misura mancante è sostituita con zero. Le letture originali restano consultabili in fondo alla pagina.</p></details>
+</div>
+<script src="{% static 'fleet/telemetry-chart.js' %}?v=20261101-02" defer></script>
+<script src="{% static 'fleet/telemetry.js' %}?v=20261101-02" defer></script>
+{% endblock %}

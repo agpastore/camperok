@@ -1,0 +1,6 @@
+# Collega il percorso locale della simulazione di notifiche del server al relativo sostituto.
+simulation: camperok-notifications
+routing: path
+mocks:
+  - routeKey: telegram
+    path: ../mocks/telegram/config.yaml

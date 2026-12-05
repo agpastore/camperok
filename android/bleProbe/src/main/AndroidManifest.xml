@@ -1,0 +1,7 @@
+<!-- Registra l’instrumentation di diagnosi BLE con i permessi richiesti dallo scanner. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <application android:label="CamperOk BLE diagnosis" android:testOnly="true" android:allowBackup="false" />
+    <instrumentation android:name=".BleProbe" android:targetPackage="cc.pastore.camperok.bleprobe" android:functionalTest="true" />
+</manifest>

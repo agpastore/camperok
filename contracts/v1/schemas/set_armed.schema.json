@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "SetArmedParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "armed": {
+          "title": "Armed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "armed"
+      ],
+      "title": "SetArmedParameters",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actor_user_id": {
+      "format": "uuid",
+      "title": "Actor User Id",
+      "type": "string"
+    },
+    "command_id": {
+      "format": "uuid",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "device_id": {
+      "format": "uuid",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "expected_state_version": {
+      "minimum": 0,
+      "title": "Expected State Version",
+      "type": "integer"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "title": "Issued At",
+      "type": "string"
+    },
+    "parameters": {
+      "$ref": "#/$defs/SetArmedParameters"
+    },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "type": {
+      "const": "set_armed",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "command_id",
+    "device_id",
+    "actor_user_id",
+    "revision",
+    "expected_state_version",
+    "issued_at",
+    "expires_at",
+    "type",
+    "parameters"
+  ],
+  "title": "SetArmedCommand",
+  "type": "object"
+}

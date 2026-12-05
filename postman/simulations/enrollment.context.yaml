@@ -1,0 +1,24 @@
+# Raccoglie ipotesi e limiti su cui si basa la simulazione di associazione del telefono.
+purpose:
+  stands_in_for: CamperOk enrollment API, implemented in this repository.
+  unblocks: Android HTTP and coordinator failure testing without production enrollment.
+assumptions:
+  - id: lost-confirmation-recoverable
+    status: supported
+    claim: A saved candidate lets the Android coordinator recover a completed server operation after a lost response.
+    reason: The candidate is encrypted before commit; the API tracks completion by request ID and authenticates polling with a separate secret.
+    verification: Five Android instrumentation tests passed against local Postman HTTP; includes an 8-digit code with a leading zero, a synthetic 503 after commit and coordinator recreation. Server Django tests cover idempotent completion separately.
+    source: android/app/src/androidTest/java/cc/pastore/camperok/CloudEnrollmentTest.kt; server/fleet/tests/test_enrollment.py; artifacts/enrollment/eight-digit-instrumentation.log
+    updated_at: '2026-11-03'
+  - id: real-phone-wss
+    status: unknown
+    claim: Pairing and WSS reconnection work end to end on Android hardware.
+    reason: The Android simulation substitutes the MQTT probe, while the Mosquitto test uses Paho in an isolated container.
+    verification: A physical test phone must pair through HTTPS and verify MQTT over WSS before and after a reconnect.
+    source: docs/web.md#associazione-o-rinnovo-del-telefono
+    updated_at: '2026-11-03'
+fingerprints:
+  - id: local-fixture
+    date: '2026-11-03'
+    commit: null
+    cli: '1.75.0'

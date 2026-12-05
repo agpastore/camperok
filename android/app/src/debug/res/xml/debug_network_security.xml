@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Consente al debug di raggiungere i servizi di sviluppo in loopback senza TLS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- Development ADB forwarding only; production hosts still require TLS. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

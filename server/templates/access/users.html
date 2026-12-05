@@ -1,0 +1,8 @@
+{# Elenca i gestori dell’istanza e presenta il form di creazione dell’account. #}{% extends "base.html" %}{% block title %}Utenti · CamperOk{% endblock %}{% block content %}
+<h1>Utenti</h1>
+<p class="muted">Tutti gli utenti attivi hanno la stessa gestione globale. La password web è distinta dal PIN del telefono.</p>
+<section><div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table><thead><tr><th>Utente</th><th>Profilo</th><th>Accesso</th></tr></thead><tbody>
+{% for manager in managers %}<tr><td><a href="{% url 'access-user-edit' manager.id %}">{{ manager.username }}</a></td><td>{{ manager.get_full_name|default:"—" }}</td><td>{{ manager.is_active|yesno:"Attivo,Disabilitato" }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section><h3>Nuovo utente</h3><form method="post">{% csrf_token %}{{ form.as_p }}<button>Crea utente</button></form></section>
+{% endblock %}

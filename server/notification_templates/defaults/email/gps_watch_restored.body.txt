@@ -1,0 +1,5 @@
+{{ device_name }} · {{ event_title }}
+{{ gps_reason }}
+{{ event_time }}
+{% if delayed %}{{ delay_note }}
+{% endif %}Dettagli: {{ detail_url }}

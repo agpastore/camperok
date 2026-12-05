@@ -1,0 +1,12 @@
+{# Mostra lo storico filtrabile degli eventi e i collegamenti ai relativi dettagli. #}{% extends 'base.html' %}{% load fleet_ui %}
+{% block title %}Storico eventi · CamperOk{% endblock %}{% block content %}
+<h1>Storico eventi</h1>
+<form method="get" class="filter-panel">{{ form.non_field_errors }}{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<div class="filter-actions"><button type="submit">Filtra</button>{% if filters %}<a href="{% url 'event-history' device.id %}">Azzera filtri</a>{% endif %}</div></form>
+<p class="muted list-count">{{ page.paginator.count }} eventi{% if page.paginator.num_pages > 1 %} · pagina {{ page.number }} di {{ page.paginator.num_pages }}{% endif %}</p>
+<ul class="event-list">
+{% for event in page %}<li><a class="tone-{{ event.kind|event_tone }}" href="{% url 'event-detail' device.id event.id %}"><span class="event-dot" aria-hidden="true"></span><strong>{{ event.title }}</strong><time datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at|date:'D d/m/Y H:i' }}</time><span class="event-ago">{{ event.occurred_at|ago }}</span></a></li>
+{% empty %}<li class="event-empty">Nessun evento per questi filtri.</li>{% endfor %}
+</ul>
+<nav class="pagination" aria-label="Pagine dello storico">{% if page.has_previous %}<a class="button secondary" href="?{{ filters }}&amp;page={{ page.previous_page_number }}">← Più recenti</a>{% endif %}<span></span>{% if page.has_next %}<a class="button secondary" href="?{{ filters }}&amp;page={{ page.next_page_number }}">Meno recenti →</a>{% endif %}</nav>
+<p class="muted small-note">Orari italiani. Gli eventi restano registrati anche quando le notifiche sono disattivate.</p>
+{% endblock %}

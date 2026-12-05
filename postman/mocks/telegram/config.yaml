@@ -1,0 +1,11 @@
+# Definisce il sostituto HTTP locale per invio Telegram con risposte sintetiche ripetibili.
+version: 1
+name: telegram-notifications
+slug: telegram-notifications
+protocol: http
+port: 4500
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

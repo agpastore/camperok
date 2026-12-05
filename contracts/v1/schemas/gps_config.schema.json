@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "armed_interval_ms": {
+      "maximum": 3600000,
+      "minimum": 1000,
+      "title": "Armed Interval Ms",
+      "type": "integer"
+    },
+    "config_version": {
+      "minimum": 1,
+      "title": "Config Version",
+      "type": "integer"
+    },
+    "disarmed_interval_ms": {
+      "maximum": 3600000,
+      "minimum": 2000,
+      "title": "Disarmed Interval Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "config_version",
+    "armed_interval_ms",
+    "disarmed_interval_ms"
+  ],
+  "title": "GpsConfig",
+  "type": "object"
+}

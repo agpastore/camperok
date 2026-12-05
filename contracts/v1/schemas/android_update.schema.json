@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "download_url": {
+      "maxLength": 512,
+      "title": "Download Url",
+      "type": "string"
+    },
+    "min_sdk": {
+      "maximum": 100,
+      "minimum": 26,
+      "title": "Min Sdk",
+      "type": "integer"
+    },
+    "package_name": {
+      "const": "cc.pastore.camperok",
+      "title": "Package Name",
+      "type": "string"
+    },
+    "release_notes": {
+      "maxLength": 2000,
+      "title": "Release Notes",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "signer_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Signer Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "maximum": 157286400,
+      "minimum": 1,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "version_code": {
+      "maximum": 2100000000,
+      "minimum": 1,
+      "title": "Version Code",
+      "type": "integer"
+    },
+    "version_name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Version Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "package_name",
+    "version_code",
+    "version_name",
+    "min_sdk",
+    "size_bytes",
+    "sha256",
+    "signer_sha256",
+    "download_url",
+    "release_notes"
+  ],
+  "title": "AndroidUpdateManifest",
+  "type": "object"
+}

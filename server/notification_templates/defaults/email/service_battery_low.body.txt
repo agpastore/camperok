@@ -1,0 +1,5 @@
+{{ device_name }} · {{ event_title }}
+{% if service_battery_mode == 'voltage' %}Tensione {{ service_battery_voltage|floatformat:2 }} V · soglia {{ service_battery_threshold_voltage|floatformat:2 }} V.{% else %}Carica {{ service_battery_charge_percent|floatformat:0 }}% · soglia {{ service_battery_threshold_percent }}%.{% endif %}
+{{ event_time }}
+{% if delayed %}{{ delay_note }}
+{% endif %}Dettagli: {{ detail_url }}

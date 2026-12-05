@@ -1,0 +1,5 @@
+{{ device_name }} · {{ event_title }}
+Alimentazione del telefono assente da oltre 30 secondi.
+{{ event_time }}
+{% if delayed %}{{ delay_note }}
+{% endif %}Dettagli: {{ detail_url }}

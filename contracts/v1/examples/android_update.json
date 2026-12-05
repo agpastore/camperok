@@ -1,0 +1,12 @@
+{
+  "download_url": "https://camperok.example.org/updates/android/apks/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.apk",
+  "min_sdk": 26,
+  "package_name": "cc.pastore.camperok",
+  "release_notes": "Esempio sintetico; non è una release scaricabile.",
+  "schema_version": 1,
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "signer_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "size_bytes": 20000000,
+  "version_code": 22,
+  "version_name": "0.10.0-prototype"
+}

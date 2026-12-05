@@ -1,0 +1,29 @@
+{
+  "boot_id": "11111111-1111-4111-8111-111111111111:1",
+  "device_id": "11111111-1111-4111-8111-111111111111",
+  "event_id": "24682468-2468-4468-8468-246824682468",
+  "observed_at": "2026-10-18T10:00:00Z",
+  "payload": {
+    "balance_bits": 0,
+    "capacity_ah": 150.0,
+    "cell_count": 4,
+    "charge_percent": 80,
+    "current": -2.5,
+    "cycles": 22,
+    "elapsed_realtime_ns": 123000000000,
+    "fet_bits": 3,
+    "protection_bits": 0,
+    "protocol": "jbd",
+    "remaining_ah": 120.0,
+    "rssi": null,
+    "software_version": 102,
+    "source_id": "cdcdcdcd-cdcd-4cdc-8dcd-cdcdcdcdcdcd",
+    "temperature": 15.4,
+    "temperatures": [
+      15.4
+    ],
+    "voltage": 13.2
+  },
+  "schema_version": 1,
+  "type": "bms_reading"
+}

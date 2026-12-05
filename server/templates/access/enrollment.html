@@ -1,0 +1,6 @@
+{# Raccoglie il codice prodotto dal telefono per trovare la richiesta di associazione. #}{% extends 'base.html' %}{% block title %}Associa telefono · CamperOk{% endblock %}{% block content %}
+<h1>Associa o rinnova un telefono</h1>
+<section><p>In CamperOk sul telefono apri <strong>Collegamento cloud</strong> e premi <strong>Genera codice</strong>. Inserisci qui le 8 cifre visualizzate.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Verifica codice</button></form></section>
+{% if pending %}<section><h2>In attesa del telefono</h2>{% for ticket in pending %}<p><a href="{% url 'enrollment-approve' ticket.id %}">Richiesta del {{ ticket.created_at|date:'d/m/Y H:i' }}</a></p>{% endfor %}</section>{% endif %}
+{% endblock %}

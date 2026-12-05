@@ -1,0 +1,27 @@
+/* Stili della posizione live e dei controlli che operano sul marcatore corrente. */
+#live-map { height: min(62vh, 560px); min-height: 320px; background: var(--surface-soft); color-scheme: light; color: #1b333b; }
+#position-app .route-heading { align-items: baseline; }
+#position-app .route-heading h1 { margin-bottom: 4px; }
+#position-app #live-status { margin: 0 0 12px; }
+#position-app #map-message:empty { display: none; }
+#position-app #map-message { padding: 12px 20px 0; margin: 0; }
+.map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.map-actions .button, .map-actions button { min-height: 44px; padding: 8px 14px; font-size: 0.9rem; }
+.map-actions [aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.follow-label { display: flex; gap: 6px; align-items: center; font-size: 0.9rem; }
+.follow-label input { margin: 0; }
+#position-app .route-stats strong { font-size: 1.4375rem; }
+#position-app .stale { color: var(--warning); }
+.gps-tooltip { color: #172732; font: .95rem/1.6 system-ui,sans-serif; padding: 3px; }
+.gps-tooltip strong { display: block; margin-bottom: 4px; }
+@media(max-width:760px) {
+  #live-map { height: 58vh; }
+  #position-app .route-map-shell { margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  #position-app .map-toolbar { padding: 12px 16px; }
+  .map-actions { width: 100%; } .map-actions .button, .map-actions button { flex: 1 1 auto; }
+  .position-stats { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+  .position-stats>div { display: block !important; padding: 12px 10px !important; }
+  .position-stats small { display: none !important; }
+  #position-app .route-stats strong { font-size: 1.05rem; margin: 6px 0 0 !important; }
+}
+#position-app .route-stats strong { overflow-wrap: anywhere; }

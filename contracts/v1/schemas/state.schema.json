@@ -1,0 +1,211 @@
+{
+  "$defs": {
+    "MovementStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "armed_state_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Armed State Version"
+        },
+        "phase": {
+          "enum": [
+            "off",
+            "acquiring",
+            "ready",
+            "degraded",
+            "confirming",
+            "alarm"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "radius_m": {
+          "maximum": 500,
+          "minimum": 10,
+          "title": "Radius M",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "phase",
+        "radius_m",
+        "armed_state_version"
+      ],
+      "title": "MovementStatus",
+      "type": "object"
+    },
+    "PhonePowerStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "battery_percent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Battery Percent"
+        },
+        "external_power": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External Power"
+        },
+        "loss_alarm": {
+          "title": "Loss Alarm",
+          "type": "boolean"
+        },
+        "low_alarm": {
+          "title": "Low Alarm",
+          "type": "boolean"
+        },
+        "threshold_percent": {
+          "maximum": 95,
+          "minimum": 1,
+          "title": "Threshold Percent",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "external_power",
+        "battery_percent",
+        "threshold_percent",
+        "loss_alarm",
+        "low_alarm"
+      ],
+      "title": "PhonePowerStatus",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "armed": {
+      "title": "Armed",
+      "type": "boolean"
+    },
+    "config_version": {
+      "minimum": 1,
+      "title": "Config Version",
+      "type": "integer"
+    },
+    "device_id": {
+      "format": "uuid",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "message_id": {
+      "format": "uuid",
+      "title": "Message Id",
+      "type": "string"
+    },
+    "movement_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MovementStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "phone_power_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PhonePowerStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "queue_count": {
+      "minimum": 0,
+      "title": "Queue Count",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sequence": {
+      "minimum": 1,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "session_id": {
+      "format": "uuid",
+      "title": "Session Id",
+      "type": "string"
+    },
+    "session_started_at": {
+      "format": "date-time",
+      "title": "Session Started At",
+      "type": "string"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    },
+    "tracking_active": {
+      "title": "Tracking Active",
+      "type": "boolean"
+    },
+    "tracking_state_version": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Tracking State Version"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "message_id",
+    "session_id",
+    "session_started_at",
+    "sequence",
+    "observed_at",
+    "armed",
+    "state_version",
+    "config_version",
+    "tracking_active",
+    "tracking_state_version",
+    "queue_count"
+  ],
+  "title": "DeviceStatus",
+  "type": "object"
+}

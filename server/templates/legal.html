@@ -1,0 +1,17 @@
+{# Informa gli utenti web sulla licenza, sul sorgente e sui limiti d’uso. #}
+{% extends "base.html" %}
+{% block title %}Licenza e sorgente · CamperOk{% endblock %}
+{% block content %}
+<section>
+  <h1>Licenza e sorgente</h1>
+  <p>Copyright © 2026 A.Pastore</p>
+  <p>CamperOk è distribuito con la GNU Affero General Public License, versione 3 (AGPL-3.0-only). Puoi copiare, modificare e ridistribuire il programma secondo i termini della licenza.</p>
+  <ul>
+    {% if source_code_url %}<li><a href="{{ source_code_url }}" rel="noreferrer">Codice sorgente di questa versione</a></li>{% endif %}
+    <li><a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="noreferrer">Testo integrale della licenza AGPLv3</a></li>
+  </ul>
+  <h2>Garanzie e responsabilità</h2>
+  <p>Il software è fornito nello stato in cui si trova, senza garanzie nei limiti consentiti dalla legge applicabile e salvo impegni scritti, secondo le sezioni 15–17 della licenza.</p>
+  <p>Posizioni GPS, letture Bluetooth e avvisi possono essere inesatti, incompleti o in ritardo. Per la sicurezza delle persone e del veicolo, usa controlli e dispositivi indipendenti.</p>
+</section>
+{% endblock %}

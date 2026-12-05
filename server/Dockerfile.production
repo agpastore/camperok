@@ -1,0 +1,23 @@
+# Compila le dipendenze in uno stadio isolato e avvia Gunicorn come utente applicativo in produzione.
+ARG PYTHON_IMAGE=python:3.13-slim-trixie
+FROM ${PYTHON_IMAGE} AS builder
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /build
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential pkg-config default-libmysqlclient-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements*.txt ./
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements-production.txt
+
+FROM ${PYTHON_IMAGE}
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libmariadb3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --create-home camperok
+COPY --from=builder /wheels /wheels
+COPY requirements*.txt ./
+RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements-production.txt && rm -rf /wheels
+COPY --chown=camperok:camperok . .
+RUN DJANGO_SECRET_KEY=build-static-files-only python manage.py collectstatic --noinput
+USER camperok
+CMD ["gunicorn", "camperok.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "2", "--timeout", "30", "--max-requests", "1000", "--max-requests-jitter", "100", "--worker-tmp-dir", "/tmp", "--error-logfile", "-"]

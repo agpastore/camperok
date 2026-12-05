@@ -1,0 +1,93 @@
+# Contratto OpenAPI per associazione del telefono, usato per documentare le chiamate delle applicazioni.
+openapi: 3.0.3
+info:
+  title: CamperOk device enrollment
+  version: 1.1.0
+  description: Phone-initiated pairing with authenticated web approval; no shared bootstrap key. See docs/web.md#associazione-o-rinnovo-del-telefono.
+servers:
+  - url: https://camperok.example.org
+paths:
+  /api/v1/enrollment/start:
+    post:
+      operationId: startEnrollment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Ticket'
+                - type: object
+                  required: [device_id]
+                  properties:
+                    device_id: {type: string, format: uuid}
+      responses:
+        '200':
+          description: New codes have 8 digits. A retry returns the same unexpired code; legacy 12-digit tickets remain valid until expiry.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, expires_at]
+                properties:
+                  code: {type: string, pattern: '^(?:[0-9]{8}|[0-9]{12})$'}
+                  expires_at: {type: string, format: date-time}
+        '403': {description: Invalid request or temporary rate limit.}
+        '422': {description: Invalid input schema.}
+  /api/v1/enrollment/status:
+    post:
+      operationId: pollEnrollment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Ticket'}
+      responses:
+        '200':
+          description: No-store. Configuration only after approval and before completion; never returned for an expired or revoked generation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: {type: string, enum: [waiting, approved, completed, expired]}
+                  config:
+                    type: object
+                    required: [device_id, credential_id, url, username, password, access_url, access_token]
+                    properties:
+                      device_id: {type: string, format: uuid}
+                      credential_id: {type: string, format: uuid}
+                      url: {type: string, format: uri}
+                      username: {type: string}
+                      password: {type: string, format: password}
+                      access_url: {type: string, format: uri}
+                      access_token: {type: string, format: password}
+        '403': {description: Invalid request secret.}
+        '422': {description: Invalid input schema.}
+  /api/v1/enrollment/complete:
+    post:
+      operationId: completeEnrollment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Ticket'
+                - type: object
+                  required: [access_token]
+                  properties:
+                    access_token: {type: string, minLength: 40, maxLength: 128, format: password}
+      responses:
+        '200': {description: Completed, or an idempotent retry of the still-current generation.}
+        '403': {description: Invalid token, expired authorization or superseded generation.}
+        '422': {description: Invalid input schema.}
+components:
+  schemas:
+    Ticket:
+      type: object
+      required: [request_id, request_secret]
+      properties:
+        request_id: {type: string, format: uuid}
+        request_secret: {type: string, pattern: '^[0-9a-f]{64}$', format: password}

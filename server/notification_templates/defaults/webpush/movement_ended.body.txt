@@ -1,0 +1,3 @@
+{{ device_name }} · {{ event_time }}{% if delayed %}
+{{ delay_note }}{% endif %}
+Tocca per i dettagli.

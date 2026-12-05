@@ -1,0 +1,7 @@
+<!-- Apertura della configurazione protetta da PIN. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7" android:strokeLineJoin="round"
+        android:pathData="M9.7,3H14.3L15.1,6.2L17.4,7.5L20.5,6.6L22,10.2L19.5,12V14L21.6,16.4L19.1,19.5L16.3,18.2L14.4,19.1L13.7,21.6H10.3L9.6,19.1L7.7,18.2L4.9,19.5L2.4,16.4L4.5,14V12L2,10.2L3.5,6.6L6.6,7.5L8.9,6.2ZM12,8.8A3.6,3.6 0,1 0,12,16A3.6,3.6 0,1 0,12,8.8" />
+</vector>

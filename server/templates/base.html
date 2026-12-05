@@ -1,0 +1,67 @@
+{# Impaginazione condivisa, navigazione responsive, tema e risorse comuni delle pagine web. #}{% load static %}<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/static/fleet/pwa-192.png">
+<link rel="apple-touch-icon" href="/static/fleet/pwa-192.png">
+<meta name="theme-color" content="#0c343b">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}CamperOk{% endblock %}</title>
+<script src="{% static 'fleet/theme.js' %}?v=20261101-01"></script>
+<link rel="stylesheet" href="{% static 'fleet/app.css' %}?v=20261205-01">
+{% block styles %}{% endblock %}
+</head><body class="{% if user.is_authenticated %}with-tabbar{% else %}guest{% endif %}">
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+{% if user.is_authenticated %}
+<aside class="sidebar" aria-label="Navigazione principale">
+<a class="brand" href="{% url 'dashboard' %}"><span class="brand-icon">{% include 'components/icon.html' with name='camper' %}</span><span>Camper<span class="brand-ok">Ok</span></span></a>
+<nav class="primary-nav">
+<a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='grid' %}Panoramica</a>
+<a href="{% url 'access-users' %}" {% if request.resolver_match.url_name == 'access-users' or request.resolver_match.url_name == 'access-user-edit' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='users' %}Utenti</a>
+</nav>
+<div class="sidebar-bottom">
+<label class="theme-control">{% include 'components/icon.html' with name='theme' %}<span>Tema</span><select class="theme-choice" aria-label="Tema dell’interfaccia"><option value="system">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+<div class="account"><span class="avatar">{{ user.username|first|upper }}</span><div><strong>{{ user.username }}</strong><small>Gestione globale</small></div></div>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">{% include 'components/icon.html' with name='exit' %}Esci dall’account</button></form></div>
+</aside>
+{% with d=tab_device page=request.resolver_match.url_name %}
+<nav class="tabbar" aria-label="Navigazione rapida">
+<a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='shield' %}<span>Stato</span></a>
+{% if d %}
+<a href="{% url 'device-position' d.id %}" {% if page == 'device-position' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='map' %}<span>Posizione</span></a>
+<a href="{% url 'device-telemetry' d.id %}" {% if page == 'device-telemetry' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='energy' %}<span>Energia</span></a>
+<a href="{% url 'event-history' d.id %}" {% if page == 'event-history' or page == 'event-detail' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='events' %}<span>Eventi</span></a>
+{% else %}
+<a href="{% url 'access-users' %}" {% if page == 'access-users' or page == 'access-user-edit' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='users' %}<span>Utenti</span></a>
+{% endif %}
+<details class="tab-more">
+<summary>{% include 'components/icon.html' with name='more' %}<span>Altro</span></summary>
+<div class="tab-sheet">
+{% if d %}<p class="tab-sheet-title">{{ d.display_name }}</p>
+<a href="{% url 'device-routes' d.id %}">{% include 'components/icon.html' with name='route' %}Percorsi</a>
+<a href="{% url 'device-notifications' d.id %}">{% include 'components/icon.html' with name='bell' %}Notifiche e impostazioni</a>
+<a href="{% url 'device-access' d.id %}">{% include 'components/icon.html' with name='users' %}Utenti e PIN del telefono</a>
+<hr>{% endif %}
+<a href="{% url 'access-users' %}">{% include 'components/icon.html' with name='users' %}Utenti web</a>
+<label class="theme-control">{% include 'components/icon.html' with name='theme' %}<span>Tema</span><select class="theme-choice" aria-label="Tema dell’interfaccia"><option value="system">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit">{% include 'components/icon.html' with name='exit' %}Esci ({{ user.username }})</button></form>
+</div>
+</details>
+</nav>
+{% endwith %}
+{% endif %}
+<div class="workspace">
+{% if not user.is_authenticated %}
+<header class="topbar">
+<a class="brand" href="{% url 'dashboard' %}"><span class="brand-icon">{% include 'components/icon.html' with name='camper' %}</span><span>Camper<span class="brand-ok">Ok</span></span></a>
+<label class="theme-control">{% include 'components/icon.html' with name='theme' %}<span class="sr-only">Tema</span><select class="theme-choice" aria-label="Tema dell’interfaccia"><option value="system">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+</header>
+{% endif %}
+<main id="main-content" tabindex="-1">
+{% if device %}{% include 'components/device_nav.html' with nav_device=device %}{% elif event %}{% include 'components/device_nav.html' with nav_device=event.device %}{% elif grant %}{% include 'components/device_nav.html' with nav_device=grant.device %}{% endif %}
+{% for message in messages %}<p class="flash-message{% if message.tags == 'error' %} error{% endif %}" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+<footer class="page-footer"><span>CamperOk · Web {{ web_version }}</span><a href="{% url 'legal' %}">Licenza e sorgente</a></footer>
+</main></div>
+<script src="{% static 'fleet/ui.js' %}?v=20261101-01" defer></script>
+</body></html>

@@ -1,0 +1,1637 @@
+{
+  "$defs": {
+    "ArmingEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArmingPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "arming_changed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "ArmingEvent",
+      "type": "object"
+    },
+    "ArmingPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "access_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Access Revision"
+        },
+        "actor_user_id": {
+          "format": "uuid",
+          "title": "Actor User Id",
+          "type": "string"
+        },
+        "armed": {
+          "title": "Armed",
+          "type": "boolean"
+        },
+        "command_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command Id"
+        },
+        "origin": {
+          "enum": [
+            "local_pin",
+            "remote"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "pin_credential_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pin Credential Id"
+        },
+        "state_version": {
+          "minimum": 1,
+          "title": "State Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "armed",
+        "state_version",
+        "actor_user_id",
+        "origin"
+      ],
+      "title": "ArmingPayload",
+      "type": "object"
+    },
+    "BmsEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/BmsPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "bms_reading",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "BmsEvent",
+      "type": "object"
+    },
+    "BmsPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "balance_bits": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Balance Bits",
+          "type": "integer"
+        },
+        "capacity_ah": {
+          "exclusiveMinimum": 0,
+          "maximum": 655.35,
+          "title": "Capacity Ah",
+          "type": "number"
+        },
+        "cell_count": {
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Cell Count",
+          "type": "integer"
+        },
+        "charge_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Charge Percent",
+          "type": "integer"
+        },
+        "current": {
+          "maximum": 327.67,
+          "minimum": -327.68,
+          "title": "Current",
+          "type": "number"
+        },
+        "cycles": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Cycles",
+          "type": "integer"
+        },
+        "elapsed_realtime_ns": {
+          "minimum": 0,
+          "title": "Elapsed Realtime Ns",
+          "type": "integer"
+        },
+        "fet_bits": {
+          "anyOf": [
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fet Bits"
+        },
+        "protection_bits": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Protection Bits",
+          "type": "integer"
+        },
+        "protocol": {
+          "enum": [
+            "jbd",
+            "litime"
+          ],
+          "title": "Protocol",
+          "type": "string"
+        },
+        "remaining_ah": {
+          "maximum": 655.35,
+          "minimum": 0,
+          "title": "Remaining Ah",
+          "type": "number"
+        },
+        "rssi": {
+          "anyOf": [
+            {
+              "maximum": 127,
+              "minimum": -127,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rssi"
+        },
+        "software_version": {
+          "anyOf": [
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Software Version"
+        },
+        "source_id": {
+          "format": "uuid",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "maximum": 200,
+              "minimum": -100,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Temperature"
+        },
+        "temperatures": {
+          "items": {
+            "maximum": 200,
+            "minimum": -100,
+            "type": "number"
+          },
+          "maxItems": 16,
+          "title": "Temperatures",
+          "type": "array"
+        },
+        "voltage": {
+          "exclusiveMinimum": 0,
+          "maximum": 200,
+          "title": "Voltage",
+          "type": "number"
+        }
+      },
+      "required": [
+        "source_id",
+        "protocol",
+        "elapsed_realtime_ns",
+        "rssi",
+        "voltage",
+        "current",
+        "charge_percent",
+        "remaining_ah",
+        "capacity_ah",
+        "cycles",
+        "temperature",
+        "temperatures",
+        "cell_count",
+        "software_version",
+        "protection_bits",
+        "fet_bits",
+        "balance_bits"
+      ],
+      "title": "BmsPayload",
+      "type": "object"
+    },
+    "ChargerEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ChargerPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "charger_reading",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "ChargerEvent",
+      "type": "object"
+    },
+    "ChargerPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "ac_current": {
+          "anyOf": [
+            {
+              "maximum": 51.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ac Current"
+        },
+        "counter": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Counter",
+          "type": "integer"
+        },
+        "current_1": {
+          "anyOf": [
+            {
+              "maximum": 204.6,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current 1"
+        },
+        "current_2": {
+          "anyOf": [
+            {
+              "maximum": 204.6,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current 2"
+        },
+        "current_3": {
+          "anyOf": [
+            {
+              "maximum": 204.6,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current 3"
+        },
+        "elapsed_realtime_ns": {
+          "minimum": 0,
+          "title": "Elapsed Realtime Ns",
+          "type": "integer"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "maximum": 254,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error"
+        },
+        "model_id": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Model Id",
+          "type": "integer"
+        },
+        "rssi": {
+          "maximum": 127,
+          "minimum": -127,
+          "title": "Rssi",
+          "type": "integer"
+        },
+        "source_id": {
+          "format": "uuid",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "maximum": 254,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "State"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "maximum": 86,
+              "minimum": -40,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Temperature"
+        },
+        "voltage_1": {
+          "anyOf": [
+            {
+              "maximum": 81.9,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Voltage 1"
+        },
+        "voltage_2": {
+          "anyOf": [
+            {
+              "maximum": 81.9,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Voltage 2"
+        },
+        "voltage_3": {
+          "anyOf": [
+            {
+              "maximum": 81.9,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Voltage 3"
+        }
+      },
+      "required": [
+        "source_id",
+        "model_id",
+        "counter",
+        "elapsed_realtime_ns",
+        "rssi",
+        "voltage_1",
+        "current_1",
+        "voltage_2",
+        "current_2",
+        "voltage_3",
+        "current_3",
+        "temperature",
+        "ac_current",
+        "state",
+        "error"
+      ],
+      "title": "ChargerPayload",
+      "type": "object"
+    },
+    "ConfigEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ConfigPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "configuration_changed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "ConfigEvent",
+      "type": "object"
+    },
+    "ConfigPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "access_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Access Revision"
+        },
+        "actor_user_id": {
+          "format": "uuid",
+          "title": "Actor User Id",
+          "type": "string"
+        },
+        "config_version": {
+          "minimum": 1,
+          "title": "Config Version",
+          "type": "integer"
+        },
+        "pin_credential_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pin Credential Id"
+        }
+      },
+      "required": [
+        "config_version",
+        "actor_user_id"
+      ],
+      "title": "ConfigPayload",
+      "type": "object"
+    },
+    "GpsWatchEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/GpsWatchPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "gps_watch_alarm",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "GpsWatchEvent",
+      "type": "object"
+    },
+    "GpsWatchPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "absent_seconds": {
+          "maximum": 900,
+          "minimum": 30,
+          "title": "Absent Seconds",
+          "type": "integer"
+        },
+        "accuracy_m": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accuracy M"
+        },
+        "acquisition_seconds": {
+          "maximum": 900,
+          "minimum": 30,
+          "title": "Acquisition Seconds",
+          "type": "integer"
+        },
+        "armed": {
+          "title": "Armed",
+          "type": "boolean"
+        },
+        "armed_state_version": {
+          "minimum": 1,
+          "title": "Armed State Version",
+          "type": "integer"
+        },
+        "degraded_seconds": {
+          "maximum": 900,
+          "minimum": 30,
+          "title": "Degraded Seconds",
+          "type": "integer"
+        },
+        "episode_id": {
+          "format": "uuid",
+          "title": "Episode Id",
+          "type": "string"
+        },
+        "last_fix_age_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Fix Age Seconds"
+        },
+        "max_accuracy_m": {
+          "exclusiveMinimum": 0,
+          "maximum": 500,
+          "title": "Max Accuracy M",
+          "type": "number"
+        },
+        "moderate_cooldown_seconds": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Moderate Cooldown Seconds"
+        },
+        "movement_max_accuracy_m": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Movement Max Accuracy M"
+        },
+        "notify_recovery": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notify Recovery"
+        },
+        "phase": {
+          "enum": [
+            "started",
+            "escalated",
+            "restored",
+            "closed"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "absent",
+            "degraded",
+            "severe",
+            "acquisition",
+            "stable",
+            "disarmed"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "recovery_seconds": {
+          "maximum": 300,
+          "minimum": 15,
+          "title": "Recovery Seconds",
+          "type": "integer"
+        },
+        "severe_accuracy_m": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 15,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Severe Accuracy M"
+        },
+        "severe_seconds": {
+          "anyOf": [
+            {
+              "maximum": 900,
+              "minimum": 30,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Severe Seconds"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "enum": [
+                "moderate",
+                "severe"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Severity"
+        },
+        "state_version": {
+          "minimum": 0,
+          "title": "State Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "episode_id",
+        "phase",
+        "reason",
+        "armed",
+        "state_version",
+        "armed_state_version",
+        "last_fix_age_seconds",
+        "accuracy_m",
+        "max_accuracy_m",
+        "absent_seconds",
+        "degraded_seconds",
+        "acquisition_seconds",
+        "recovery_seconds"
+      ],
+      "title": "GpsWatchPayload",
+      "type": "object"
+    },
+    "MovementEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/MovementPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "movement_alarm",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "MovementEvent",
+      "type": "object"
+    },
+    "MovementPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy_m": {
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "title": "Accuracy M",
+          "type": "number"
+        },
+        "armed_state_version": {
+          "minimum": 1,
+          "title": "Armed State Version",
+          "type": "integer"
+        },
+        "distance_m": {
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "number"
+        },
+        "episode_id": {
+          "format": "uuid",
+          "title": "Episode Id",
+          "type": "string"
+        },
+        "phase": {
+          "enum": [
+            "started",
+            "ended"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "radius_m": {
+          "maximum": 500,
+          "minimum": 10,
+          "title": "Radius M",
+          "type": "integer"
+        },
+        "reason": {
+          "enum": [
+            "displacement",
+            "disarmed"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "reference_accuracy_m": {
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "title": "Reference Accuracy M",
+          "type": "number"
+        },
+        "state_version": {
+          "minimum": 1,
+          "title": "State Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "episode_id",
+        "phase",
+        "reason",
+        "armed_state_version",
+        "state_version",
+        "radius_m",
+        "distance_m",
+        "reference_accuracy_m",
+        "accuracy_m"
+      ],
+      "title": "MovementPayload",
+      "type": "object"
+    },
+    "PhonePowerEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/PhonePowerPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "phone_power_alarm",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "PhonePowerEvent",
+      "type": "object"
+    },
+    "PhonePowerPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "armed": {
+          "title": "Armed",
+          "type": "boolean"
+        },
+        "armed_state_version": {
+          "minimum": 1,
+          "title": "Armed State Version",
+          "type": "integer"
+        },
+        "battery_percent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Battery Percent"
+        },
+        "delay_seconds": {
+          "const": 30,
+          "title": "Delay Seconds",
+          "type": "integer"
+        },
+        "episode_id": {
+          "format": "uuid",
+          "title": "Episode Id",
+          "type": "string"
+        },
+        "external_power": {
+          "title": "External Power",
+          "type": "boolean"
+        },
+        "phase": {
+          "enum": [
+            "lost",
+            "restored",
+            "battery_low"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "state_version": {
+          "minimum": 0,
+          "title": "State Version",
+          "type": "integer"
+        },
+        "threshold_percent": {
+          "maximum": 95,
+          "minimum": 1,
+          "title": "Threshold Percent",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "episode_id",
+        "phase",
+        "armed",
+        "state_version",
+        "armed_state_version",
+        "external_power",
+        "battery_percent",
+        "threshold_percent",
+        "delay_seconds"
+      ],
+      "title": "PhonePowerPayload",
+      "type": "object"
+    },
+    "PositionEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/PositionPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "position",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "PositionEvent",
+      "type": "object"
+    },
+    "PositionPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy_m": {
+          "minimum": 0,
+          "title": "Accuracy M",
+          "type": "number"
+        },
+        "armed": {
+          "title": "Armed",
+          "type": "boolean"
+        },
+        "config_version": {
+          "minimum": 1,
+          "title": "Config Version",
+          "type": "integer"
+        },
+        "elapsed_realtime_ns": {
+          "minimum": 0,
+          "title": "Elapsed Realtime Ns",
+          "type": "integer"
+        },
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "state_version": {
+          "minimum": 0,
+          "title": "State Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "accuracy_m",
+        "elapsed_realtime_ns",
+        "armed",
+        "state_version",
+        "config_version"
+      ],
+      "title": "PositionPayload",
+      "type": "object"
+    },
+    "ServiceBatteryLowEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ServiceBatteryLowPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "service_battery_low",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "ServiceBatteryLowEvent",
+      "type": "object"
+    },
+    "ServiceBatteryLowPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "armed": {
+          "title": "Armed",
+          "type": "boolean"
+        },
+        "charge_percent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Charge Percent"
+        },
+        "elapsed_realtime_ms": {
+          "minimum": 0,
+          "title": "Elapsed Realtime Ms",
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "voltage",
+            "charge"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "source": {
+          "const": "bms",
+          "title": "Source",
+          "type": "string"
+        },
+        "state_version": {
+          "minimum": 0,
+          "title": "State Version",
+          "type": "integer"
+        },
+        "threshold_charge_percent": {
+          "maximum": 95,
+          "minimum": 1,
+          "title": "Threshold Charge Percent",
+          "type": "integer"
+        },
+        "threshold_voltage_mv": {
+          "maximum": 60000,
+          "minimum": 1000,
+          "title": "Threshold Voltage Mv",
+          "type": "integer"
+        },
+        "voltage_v": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Voltage V"
+        }
+      },
+      "required": [
+        "source",
+        "mode",
+        "voltage_v",
+        "charge_percent",
+        "threshold_voltage_mv",
+        "threshold_charge_percent",
+        "elapsed_realtime_ms",
+        "armed",
+        "state_version"
+      ],
+      "title": "ServiceBatteryLowPayload",
+      "type": "object"
+    },
+    "SolarEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Boot Id",
+          "type": "string"
+        },
+        "device_id": {
+          "format": "uuid",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/SolarPayload"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "type": {
+          "const": "solar_reading",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "device_id",
+        "boot_id",
+        "observed_at",
+        "type",
+        "payload"
+      ],
+      "title": "SolarEvent",
+      "type": "object"
+    },
+    "SolarPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "charge_current": {
+          "anyOf": [
+            {
+              "maximum": 3276.6,
+              "minimum": -3276.8,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Charge Current"
+        },
+        "counter": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Counter",
+          "type": "integer"
+        },
+        "elapsed_realtime_ns": {
+          "minimum": 0,
+          "title": "Elapsed Realtime Ns",
+          "type": "integer"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "maximum": 254,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error"
+        },
+        "load_current": {
+          "anyOf": [
+            {
+              "maximum": 51.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Load Current"
+        },
+        "model_id": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Model Id",
+          "type": "integer"
+        },
+        "pv_power": {
+          "anyOf": [
+            {
+              "maximum": 65534,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pv Power"
+        },
+        "rssi": {
+          "maximum": 127,
+          "minimum": -127,
+          "title": "Rssi",
+          "type": "integer"
+        },
+        "source_id": {
+          "format": "uuid",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "maximum": 254,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "State"
+        },
+        "voltage": {
+          "anyOf": [
+            {
+              "maximum": 327.66,
+              "minimum": -327.68,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Voltage"
+        },
+        "yield_kwh": {
+          "anyOf": [
+            {
+              "maximum": 655.34,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Yield Kwh"
+        }
+      },
+      "required": [
+        "source_id",
+        "model_id",
+        "counter",
+        "elapsed_realtime_ns",
+        "rssi",
+        "voltage",
+        "charge_current",
+        "yield_kwh",
+        "pv_power",
+        "load_current",
+        "state",
+        "error"
+      ],
+      "title": "SolarPayload",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "discriminator": {
+    "mapping": {
+      "arming_changed": "#/$defs/ArmingEvent",
+      "bms_reading": "#/$defs/BmsEvent",
+      "charger_reading": "#/$defs/ChargerEvent",
+      "configuration_changed": "#/$defs/ConfigEvent",
+      "gps_watch_alarm": "#/$defs/GpsWatchEvent",
+      "movement_alarm": "#/$defs/MovementEvent",
+      "phone_power_alarm": "#/$defs/PhonePowerEvent",
+      "position": "#/$defs/PositionEvent",
+      "service_battery_low": "#/$defs/ServiceBatteryLowEvent",
+      "solar_reading": "#/$defs/SolarEvent"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/PositionEvent"
+    },
+    {
+      "$ref": "#/$defs/SolarEvent"
+    },
+    {
+      "$ref": "#/$defs/ChargerEvent"
+    },
+    {
+      "$ref": "#/$defs/BmsEvent"
+    },
+    {
+      "$ref": "#/$defs/ArmingEvent"
+    },
+    {
+      "$ref": "#/$defs/ConfigEvent"
+    },
+    {
+      "$ref": "#/$defs/MovementEvent"
+    },
+    {
+      "$ref": "#/$defs/PhonePowerEvent"
+    },
+    {
+      "$ref": "#/$defs/ServiceBatteryLowEvent"
+    },
+    {
+      "$ref": "#/$defs/GpsWatchEvent"
+    }
+  ]
+}

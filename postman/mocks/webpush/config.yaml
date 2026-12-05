@@ -1,0 +1,11 @@
+# Definisce il sostituto HTTP locale per notifiche Web Push con risposte sintetiche ripetibili.
+version: 1
+name: standard-web-push
+slug: standard-web-push
+protocol: http
+port: 4501
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

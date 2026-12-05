@@ -1,0 +1,5 @@
+{{ device_name }} · {{ event_title }}
+Batteria del telefono al {{ battery_percent }}%, sotto la soglia del {{ threshold_percent }}%.
+{{ event_time }}
+{% if delayed %}{{ delay_note }}
+{% endif %}Dettagli: {{ detail_url }}

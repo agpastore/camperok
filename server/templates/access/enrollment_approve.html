@@ -1,0 +1,11 @@
+{# Mostra i dati del ticket per registrare il telefono, rinnovarne le credenziali oppure annullare la richiesta. #}{% extends 'base.html' %}{% block title %}Conferma telefono · CamperOk{% endblock %}{% block content %}
+<p><a href="{% url 'enrollment-home' %}">← Associa telefono</a></p><h1>{% if device %}Rinnova il collegamento{% else %}Registra il telefono{% endif %}</h1>
+<section>
+{% if ticket.committed_at %}<h2>Collegamento completato</h2><p>Il telefono ha confermato le nuove credenziali.</p><a class="button" href="{% url 'device-access' ticket.device_id %}">Gestisci utenti e PIN</a>
+{% elif ticket.cancelled_at or expired %}<p>Richiesta annullata o scaduta. Genera un nuovo codice sul telefono.</p>
+{% else %}
+{% if device %}<p><strong>{{ device.display_name }}</strong>: rinnovi il collegamento di questa installazione, conservando storico e PIN. Non usare questa procedura per sostituire fisicamente il telefono.</p>{% else %}<p>Registri una nuova installazione. Dopo il collegamento potrai associarle gli utenti e i PIN.</p>{% endif %}
+<p>Identificativo telefono: <code>{{ ticket.device_id }}</code></p><p>Scadenza: {{ ticket.expires_at|date:'H:i' }}.</p>
+{% if ticket.credential_id %}<p>Autorizzato. Attendi la conferma sul telefono e poi aggiorna questa pagina. Le vecchie credenziali restano valide fino al completamento.</p><a class="button secondary" href="{{ request.path }}">Aggiorna stato</a>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}{% if ticket.credential_id %}<button class="danger" name="action" value="cancel">Annulla rinnovo</button>{% else %}<button name="action" value="approve">Autorizza questo telefono</button>{% endif %}</form>
+{% endif %}</section>{% endblock %}

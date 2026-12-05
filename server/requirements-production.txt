@@ -1,0 +1,3 @@
+# Dipendenze della distribuzione Gunicorn con accesso alla base dati MySQL.
+-r requirements-container.txt
+gunicorn==26.2.0

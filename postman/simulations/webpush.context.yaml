@@ -1,0 +1,18 @@
+# Raccoglie ipotesi e limiti su cui si basa la simulazione di notifiche Web Push.
+name: camperok-webpush
+sources:
+  - https://webkit.org/blog/16535/meet-declarative-web-push/
+  - https://www.rfc-editor.org/rfc/rfc8030
+  - https://www.rfc-editor.org/rfc/rfc8291
+  - https://www.rfc-editor.org/rfc/rfc8292
+  - https://pypi.org/project/pywebpush/
+assumptions:
+  - Payload uses web_push 8030 and immutable notification with absolute navigate URL; flat fields preserve old workers.
+  - HTTP 201 means accepted, not displayed or read.
+  - 404/410 expire the subscription; 429 respects Retry-After; 5xx and timeout retry.
+  - The simulation checks real HTTP headers/status behavior, not provider-side VAPID validation.
+  - The Django loopback transport test decrypts the actual aes128gcm payload with the receiver private key.
+  - No published owner mock was used; this is a standards-based subset, not a Google/Apple vendor emulator.
+unresolved:
+  - End-to-end visibility and click handling require a test on enrolled iOS and Android devices.
+  - Browser power-saving, Focus modes, permission revocation and provider delivery latency are outside this simulation.

@@ -1,0 +1,7 @@
+{# Mostra il codice temporaneo per associare un PIN al dispositivo selezionato. #}{% extends "base.html" %}{% block title %}Associazione PIN · CamperOk{% endblock %}{% block content %}
+<h1>Associa il PIN di {{ grant.user.username }}</h1><section>
+<p>Codice temporaneo di 8 cifre per {{ grant.device.display_name }}:</p><p class="activation-code">{{ code }}</p>
+<p>Valido 10 minuti, per una sola associazione. Sul telefono apri Configura → Utenti e PIN → Associa PIN cloud. Se non ci sono PIN validi, usa «Recupera PIN cloud» dalla home.</p>
+<p>Puoi conservare il PIN locale attuale oppure creare un nuovo PIN di 6 cifre. Il codice temporaneo non è il PIN.</p>
+</section><p><a href="{% url 'device-access' grant.device_id %}">Torna al telefono</a></p>
+{% endblock %}

@@ -1,0 +1,3 @@
+# Dipendenze aggiuntive per l’esecuzione di Django nel container di sviluppo.
+-r requirements.txt
+mysqlclient==2.2.8

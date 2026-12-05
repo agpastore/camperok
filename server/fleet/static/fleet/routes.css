@@ -1,0 +1,51 @@
+/* Layout della selezione date, della mappa e del riepilogo dei percorsi. */
+.route-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.timezone { font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.route-filter { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-top: 26px; background: var(--surface); padding: 20px; border: 1px solid var(--line); border-radius: 14px; }
+.route-filter label { color: var(--muted); }
+.route-filter input { margin: 8px 0 0 !important; }
+.quick-dates { display: flex; gap: 6px; margin-left: auto; }
+.quick-dates button, #fit-map, #all-days, #center-camper { background: var(--surface); color: var(--text); border: 1px solid var(--line); padding: 10px 12px; font-size: 0.9rem; }
+#route-status, #live-status { min-height: 22px; color: var(--muted); font-size: 0.9rem; margin: 16px 0; }
+#route-status.error, #live-status.error { color: var(--warning); }
+.route-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 22px 0; }
+.route-stats>div { background: var(--surface); padding: 22px; border-radius: 14px; border: 1px solid var(--line); }
+.route-stats span, .route-stats small { display: block; color: var(--muted); font-size: 0.9rem; }
+.route-stats strong { display: block; font-size: 2rem; letter-spacing: -.035em; margin: 12px 0 8px; }
+.route-stats>div:first-child strong { color: var(--accent); }
+.route-map-shell { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.map-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; gap: 10px; }
+.map-toolbar strong { font-size: 0.9375rem; }
+.map-legend { display: inline-flex; align-items: center; margin-left: 20px; font-size: 0.9rem; color: var(--muted); }
+.map-legend i { display: inline-block; background: #14886c; width: 24px; height: 4px; border-radius: 2px; margin-right: 7px; }
+#route-map { height: 460px; background: var(--surface-soft); color-scheme: light; color: #1b333b; }
+#map-message { padding: 0 20px; font-size: 0.9rem; color: var(--muted); }
+.route-details { display: grid; grid-template-columns: minmax(0,2fr) minmax(220px,1fr); gap: 24px; margin: 24px 0; }
+.route-table { margin: 0; padding: 22px; }
+.table-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.table-heading h3 { margin: 0; }
+.day-button { padding: 0; background: none; color: var(--accent); text-align: left; font-size: 0.9rem; white-space: nowrap; }
+.route-table tr.selected { background: var(--accent-soft); }
+.quality-badge { display: inline-block; border-radius: 5px; background: var(--surface-soft); padding: 4px 7px; font-size: 0.9rem; white-space: nowrap; }
+.quality-badge.warning { background: var(--warning-soft); color: var(--warning); }
+.route-notes { padding: 10px 0; line-height: 1.65; color: var(--muted); font-size: 0.9rem; }
+.route-notes h3 { color: var(--text); }
+.route-notes details p { font-size: 0.9rem; }
+.route-empty { color: var(--muted); }
+@media(max-width:1000px) { .route-details { grid-template-columns: 1fr; } .quick-dates { margin-left: 0; } }
+@media(max-width:760px) {
+  .route-heading .timezone { display: none; } .route-filter { gap: 12px; } .route-filter label { flex: 1; min-width: 125px; }
+  .route-stats { gap: 8px; } .route-stats>div { padding: 15px 12px; } .route-stats strong { font-size: 1.5rem; }
+  .route-stats small { font-size: 0.9rem; } .map-legend { display: flex; margin: 7px 0 0; } #route-map { height: 360px; } .route-table { padding: 14px; }
+}
+@media(max-width:540px) { .route-stats { grid-template-columns: 1fr; } .route-stats>div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; } .route-stats strong { grid-column: 2; grid-row: 1/3; margin: 0; font-size: 1.375rem; } .route-stats small { margin-top: 5px; } .map-toolbar { padding: 12px; } }
+
+.route-heading,.map-toolbar,.table-heading {flex-wrap:wrap}
+.quick-dates {flex-wrap:wrap}
+@media(max-width:760px){
+ .route-filter label {flex:1 1 100%;min-width:0}
+ .route-filter input {max-width:100%}
+ .route-stats>div {grid-template-columns:minmax(0,1fr)}
+ .route-stats strong {grid-column:1;grid-row:auto;margin:8px 0}
+ .map-toolbar>button {min-height:52px}
+}

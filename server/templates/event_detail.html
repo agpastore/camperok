@@ -1,0 +1,44 @@
+{# Riunisce descrizione, posizione associata, dati tecnici e storico degli invii legati a un evento. #}{% extends 'base.html' %}{% load fleet_ui %}{% block title %}{{ event.title }} · CamperOk{% endblock %}{% block content %}
+<p class="back-link"><a href="{% url 'event-history' event.device_id %}">← Storico eventi</a></p>
+<div class="event-heading tone-{{ event.kind|event_tone }}"><span class="event-dot" aria-hidden="true"></span><div><h1>{{ event.title }}</h1>
+<p><time datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at|date:'l d/m/Y H:i:s' }}</time> · {{ event.occurred_at|ago }}</p></div></div>
+{% if delayed %}<p class="note">Arrivato al cloud il {{ event.recorded_at|date:'d/m/Y H:i:s' }}: l’evento è stato consegnato in ritardo e potrebbe non descrivere lo stato attuale.</p>{% endif %}
+
+<section><h2 class="section-title">Posizione</h2>
+{% if event.latitude != None %}
+<p class="coordinates">{{ event.latitude|floatformat:6 }}, {{ event.longitude|floatformat:6 }} <span class="muted">· precisione ±{{ event.accuracy_m|floatformat:0 }} m</span></p>
+<p class="muted">Rilevata il {{ event.position_at|date:'d/m/Y H:i:s' }}, ultimo fix GPS prima dell’evento.</p>
+<div class="inline-actions"><a class="button" href="https://www.google.com/maps/search/?api=1&amp;query={{ event.latitude|stringformat:'.6f' }},{{ event.longitude|stringformat:'.6f' }}" target="_blank" rel="noopener">{% include 'components/icon.html' with name='external' %}Apri su mappa</a>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="address"><button type="submit" class="secondary">Mostra indirizzo</button></form></div>
+{% else %}<p>Posizione non disponibile o in attesa di associazione.</p>{% endif %}
+{% if address %}<p class="address">{{ address }}</p><p class="muted">Indirizzo indicativo · Google Maps</p>{% elif address_status == 'not_configured' %}<p>Ricerca indirizzi non configurata sul server.</p>{% elif address_status == 'not_found' %}<p>Nessun indirizzo trovato per questa posizione.</p>{% elif address_status == 'no_position' %}<p>Nessun fix GPS associabile all’evento.</p>{% elif address_status %}<p>Indirizzo temporaneamente non disponibile.</p>{% endif %}
+</section>
+
+<section><h2 class="section-title">Dettagli</h2>
+{% if event.kind == 'access' %}<p>{{ event.details.action|audit_action }}</p>{% endif %}
+{% if participants.actor_user_id or participants.target_user_id %}<dl>{% if participants.target_user_id %}<dt>Utente</dt><dd>{{ participants.target_user_id }}</dd>{% endif %}{% if participants.actor_user_id %}<dt>Eseguita da</dt><dd>{{ participants.actor_user_id }}</dd>{% endif %}</dl>{% endif %}
+{% if event.kind == 'gps_watch_started' or event.kind == 'gps_watch_restored' or event.kind == 'gps_watch_closed' or event.kind == 'gps_watch_escalated' or event.kind == 'gps_watch_severe' %}
+<dl><dt>Motivo</dt><dd>{% if event.details.reason == 'absent' %}GPS assente{% elif event.details.reason == 'degraded' %}Qualità insufficiente{% elif event.details.reason == 'severe' %}Precisione gravemente insufficiente{% elif event.details.reason == 'acquisition' %}Riferimento iniziale non acquisito{% elif event.details.reason == 'stable' %}Ricezione stabile{% else %}Disattivazione{% endif %}</dd><dt>Età ultima lettura</dt><dd>{{ event.details.last_fix_age_seconds|default_if_none:'Non disponibile' }} s</dd><dt>Precisione ultima lettura</dt><dd>{{ event.details.accuracy_m|default_if_none:'Non disponibile' }} m (limite {{ event.details.max_accuracy_m }} m)</dd><dt>Tempi configurati</dt><dd>Assenza {{ event.details.absent_seconds }} s · degrado {{ event.details.degraded_seconds }} s · acquisizione {{ event.details.acquisition_seconds }} s · rientro {{ event.details.recovery_seconds }} s</dd>{% if event.details.severe_accuracy_m %}<dt>Soglie avvisi</dt><dd>Moderata oltre {{ event.details.max_accuracy_m }} m · grave oltre {{ event.details.severe_accuracy_m }} m</dd><dt>Degrado grave</dt><dd>{{ event.details.severe_seconds }} s</dd><dt>Intervallo avvisi moderati</dt><dd>{{ event.details.moderate_cooldown_seconds }} s</dd>{% endif %}</dl>
+<p class="muted">Qualità della ricezione GPS a sistema ATTIVO; non prova un’interferenza intenzionale. Il filtro dell’allarme spostamento è separato.</p>
+{% endif %}
+{% if event.kind == 'service_battery_low' %}
+<dl><dt>Criterio</dt><dd>{% if event.details.mode == 'voltage' %}Tensione{% else %}Carica{% endif %}</dd><dt>Tensione rilevata</dt><dd>{{ event.details.voltage_v|default_if_none:'Non disponibile' }}{% if event.details.voltage_v != None %} V{% endif %}</dd><dt>Carica rilevata</dt><dd>{{ event.details.charge_percent|default_if_none:'Non disponibile' }}{% if event.details.charge_percent != None %}%{% endif %}</dd><dt>Soglie</dt><dd>{{ event.details.threshold_voltage_mv }} mV · {{ event.details.threshold_charge_percent }}%</dd></dl>
+<p class="muted">Allarme della batteria servizi misurata dal BMS. Un solo avviso per episodio: serve un recupero di 0,3 V o 5 punti per un nuovo avviso.</p>
+{% endif %}
+{% if event.kind == 'phone_power_lost' or event.kind == 'phone_power_restored' or event.kind == 'phone_battery_low' %}
+<dl><dt>Alimentazione esterna</dt><dd>{{ event.details.external_power|yesno:'Presente,Assente' }}</dd><dt>Batteria telefono</dt><dd>{{ event.details.battery_percent|default_if_none:'Non disponibile' }}{% if event.details.battery_percent != None %}%{% endif %} (soglia {{ event.details.threshold_percent }}%)</dd><dt>Conferma assenza alimentazione</dt><dd>Dopo {{ event.details.delay_seconds }} secondi</dd></dl>
+<p class="muted">Riguarda la batteria del telefono, non la batteria servizi.</p>
+{% endif %}
+{% if event.details.description %}<p>{{ event.details.description }}</p>{% endif %}
+{% if event.kind == 'movement_started' %}<p>Il camper si è allontanato di <strong>{{ event.details.distance_m|floatformat:0 }} m</strong> dal punto di riferimento (raggio impostato {{ event.details.radius_m }} m).</p>{% endif %}
+{% if event.kind == 'movement_ended' %}<p>Episodio di allarme chiuso con la disattivazione del sistema.</p>{% endif %}
+{% if event.kind == 'armed' or event.kind == 'disarmed' %}<p>Cambio confermato dal telefono · origine: {{ event.details.origin|origin }}.</p>{% endif %}
+{% if event.kind == 'command_requested' %}<p>Richiesta dal web di {% if event.details.armed %}attivare{% else %}disattivare{% endif %} la protezione.</p>{% endif %}
+{% if event.kind == 'command_result' %}<p>Esito: {{ event.details.status|command_status }}.</p>{% endif %}
+{% if event.details.time_note %}<p class="muted">{{ event.details.time_note }}</p>{% endif %}
+</section>
+
+<section><h2 class="section-title">Notifiche inviate</h2>{% for job in jobs %}<details><summary>{{ job.channel|channel }} · {{ job.status|job_status }} · {{ job.created_at|date:'d/m/Y H:i:s' }}</summary><p>Destinatario: {{ job.destination }}</p><p>Oggetto: {{ job.subject }}</p><pre>{{ job.body }}</pre><p>Tentativi: {{ job.attempts }}{% if job.sent_at %} · accettata dal servizio: {{ job.sent_at|date:'d/m/Y H:i:s' }}{% endif %}</p>{% if job.error_code %}<p>Codice errore: {{ job.error_code }}</p>{% endif %}{% if job.template_warning %}<p>Modello personalizzato non valido: usato il predefinito.</p>{% endif %}</details>{% empty %}<p class="muted">Nessuna notifica inviata per questo evento.</p>{% endfor %}</section>
+
+<details class="tech-details"><summary>Dati tecnici</summary><dl><dt>Identificativo</dt><dd>{{ event.id }}</dd><dt>Registrato nel cloud</dt><dd>{{ event.recorded_at|date:'d/m/Y H:i:s' }}</dd></dl><pre>{{ details_json }}</pre></details>
+{% endblock %}

@@ -1,0 +1,45 @@
+{# Separa i form di regole, destinatari e nomi dei dispositivi dal pannello Web Push. #}{% extends "base.html" %}{% load static tz fleet_ui %}
+{% block title %}Notifiche · CamperOk{% endblock %}{% block content %}
+<h1>Notifiche e impostazioni</h1>
+<p class="muted">Scegli quali avvisi ricevere e dove: notifiche push, email o Telegram.</p>
+
+<section id="push-settings" data-endpoint="{% url 'push-subscriptions' device.id %}">
+<h2 class="section-title">Notifiche push su questo dispositivo</h2>
+<div class="push-enroll"><label for="push-label">Nome del dispositivo<input id="push-label" maxlength="80" placeholder="Es. iPhone Alberto" autocomplete="off"></label>
+<button type="button" id="push-enable" disabled>Attiva su questo dispositivo</button></div>
+<p id="push-status" role="status" aria-live="polite">Preparazione delle notifiche…</p>
+<div id="push-list"></div>
+<details class="usage-note"><summary>iPhone, permessi e ricezione</summary>
+<p>Su iPhone/iPad (iOS 16.4 o successivo) apri il sito in Safari, scegli Condividi → Aggiungi alla schermata Home e avvia CamperOk dalla nuova icona. Su Android usa Chrome.</p>
+<p>La registrazione vale per questo browser e per il tuo account e resta attiva anche dopo l’uscita: usa «Disattiva» sui dispositivi condivisi.</p>
+<p>Modalità silenziosa e permessi del telefono possono bloccare gli avvisi. Le push non consegnate scadono dopo 5 minuti; gli eventi restano comunque nello storico.</p></details>
+</section>
+<script src="{% static 'fleet/push.js' %}?v=20261101-01" defer></script>
+
+<section><h2 class="section-title">Quali avvisi inviare</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="section" value="policy">{{ form.non_field_errors }}
+<div class="setting-field setting-check setting-master">{{ form.enabled.label_tag }}{{ form.enabled }}{{ form.enabled.errors }}<span class="helptext">{{ form.enabled.help_text }}</span></div>
+<div class="setting-group">{% for field in form %}{% if field.field.widget.input_type == 'checkbox' and field.name != 'enabled' %}<div class="setting-field setting-check">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+<h3 class="subsection-title">Tempi di attesa</h3>
+<div class="duration-grid">{% for field in form %}{% if field.field.widget.input_type != 'checkbox' %}<div class="setting-field">{{ field.label_tag }}{{ field }}{{ field.errors }}<span class="helptext">{{ field.help_text }}</span></div>{% endif %}{% endfor %}</div>
+<details class="usage-note"><summary>Come funzionano gli avvisi</summary><p>Il primo collegamento è silenzioso. Il ritorno online viene notificato solo a chi ha ricevuto l’avviso offline. Gli avvisi GPS partono solo a sistema ATTIVO, uno per episodio; la disattivazione chiude l’episodio senza altre notifiche.</p><p>Le soglie delle batterie si impostano nell’app sul telefono.</p></details>
+<button type="submit">Salva avvisi</button></form></section>
+
+<section><h2 class="section-title">Destinatari email e Telegram</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="section" value="targets">{{ targets.management_form }}{{ targets.non_form_errors }}
+{% for target in targets %}{% if forloop.counter0 < targets.initial_form_count %}<fieldset class="target-row">{{ target.id }}<div>{{ target.channel.label_tag }}{{ target.channel }}{{ target.channel.errors }}</div><div class="target-address">{{ target.address.label_tag }}{{ target.address }}{{ target.address.errors }}</div><div class="target-enabled">{{ target.enabled }}{{ target.enabled.label_tag }}</div>{{ target.non_field_errors }}</fieldset>{% endif %}{% empty %}{% endfor %}
+{% if not targets.initial_form_count %}<p class="muted">Nessun destinatario email o Telegram.</p>{% endif %}
+{% for target in targets %}{% if forloop.counter0 >= targets.initial_form_count %}<details class="add-target"{% if target.errors %} open{% endif %}><summary>+ Aggiungi destinatario</summary><fieldset class="target-row">{{ target.id }}<div>{{ target.channel.label_tag }}{{ target.channel }}{{ target.channel.errors }}</div><div class="target-address">{{ target.address.label_tag }}{{ target.address }}{{ target.address.errors }}</div><div class="target-enabled">{{ target.enabled }}{{ target.enabled.label_tag }}</div>{{ target.non_field_errors }}</fieldset></details>{% endif %}{% endfor %}
+<p class="muted">Per sospendere un destinatario togli la spunta «Abilitato».</p>
+<button type="submit">Salva destinatari</button></form></section>
+
+<section><h2 class="section-title">Nomi</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="section" value="names"><div class="duration-grid">{% for field in names %}<div class="setting-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+<button type="submit">Salva nomi</button></form></section>
+
+<section><h2 class="section-title">Ultimi invii</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Ultimi invii, tabella scorrevole"><table><thead><tr><th>Quando</th><th>Canale</th><th>Avviso</th><th>Esito</th></tr></thead><tbody>
+{% timezone "Europe/Rome" %}{% for job in jobs %}<tr><td title="{{ job.occurred_at|date:'d/m/Y H:i:s' }}">{{ job.occurred_at|date:"d/m H:i" }}</td><td>{{ job.target.channel|channel }}</td><td>{% if job.event_id %}<a href="{% url 'event-detail' device.id job.event_id %}">{{ job.subject }}</a>{% else %}{{ job.subject }}{% endif %}</td><td>{{ job.status|job_status }}{% if job.attempts > 1 %} · {{ job.attempts }} tentativi{% endif %}{% if job.error_code %}<br><small class="muted">{{ job.error_code }}</small>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Nessun invio registrato.</td></tr>{% endfor %}{% endtimezone %}
+</tbody></table></div>
+<p class="muted">«Inviata» significa accettata dal servizio, non letta.</p></section>
+{% endblock %}

@@ -1,0 +1,12 @@
+Copyright © 2026 A.Pastore
+
+Il codice originale di CamperOk è distribuito secondo la GNU Affero General
+Public License, versione 3 (SPDX: AGPL-3.0-only). Il testo integrale è in LICENSE.
+
+Le icone web e Android sono disegnate per CamperOk con forme geometriche
+definite nel repository. Le icone PNG si rigenerano con
+scripts/generate_web_icons.py. I quattro suoni Android sono sintetizzati
+interamente dal codice in scripts/generate_app_sounds.py.
+
+Le dipendenze, gli SDK e i file di terze parti, compresi quelli del Gradle
+Wrapper, restano soggetti alle rispettive licenze e attribuzioni.

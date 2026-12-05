@@ -1,0 +1,6 @@
+# Collega il percorso locale della simulazione di notifiche Web Push al relativo sostituto.
+simulation: camperok-webpush
+routing: path
+mocks:
+  - routeKey: webpush
+    path: ../mocks/webpush/config.yaml

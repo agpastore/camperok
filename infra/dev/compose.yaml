@@ -1,0 +1,79 @@
+# Stack di sviluppo locale. I servizi raggiungibili dall’host sono esposti soltanto su loopback.
+name: camperok-dev
+services:
+  # Metadati operativi, autenticazione e storico eventi di Django.
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: camperok
+      MYSQL_USER: camperok
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Generate the local .env first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Generate the local .env first}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h localhost -u camperok -e 'SELECT 1' camperok"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  # Serie storiche acquisite da GPS e sensori.
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8
+    environment:
+      CLICKHOUSE_DB: camperok
+      CLICKHOUSE_USER: camperok
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Generate the local .env first}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse-init.sql:/docker-entrypoint-initdb.d/001-positions.sql:ro
+  # Server Django di sviluppo. Applica le migrazioni prima di avviare le richieste.
+  web:
+    build:
+      context: ../../server
+    environment: &server-environment
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Generate the local .env first}
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: camperok
+      MYSQL_USER: camperok
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MQTT_WORKER_PASSWORD: ${MQTT_WORKER_PASSWORD:?Run scripts/configure_mqtt_dev.py first}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000 --noreload"]
+  # Broker MQTT locale per le connessioni di test su TCP e WebSocket.
+  broker:
+    image: eclipse-mosquitto:2.0.22
+    entrypoint: ["sh", "/bootstrap/start.sh"]
+    ports:
+      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - ./mosquitto/start.sh:/bootstrap/start.sh:ro
+      - ./mosquitto/mosquitto.conf:/bootstrap/mosquitto.conf:ro
+      - ./mosquitto/acl:/bootstrap/acl:ro
+      - ./secrets/mqtt-passwords:/bootstrap/passwords:ro
+      - mqtt-data:/mosquitto/data
+  # Processo che riceve gli eventi MQTT e conferma i salvataggi.
+  worker:
+    build:
+      context: ../../server
+    environment: *server-environment
+    depends_on:
+      mysql:
+        condition: service_healthy
+      broker:
+        condition: service_started
+    command: ["sh", "-c", "python manage.py migrate --check && python manage.py mqtt_worker"]
+    restart: unless-stopped
+# Mantiene gli archivi tra arresti e ricreazioni dei container.
+volumes:
+  mysql-data:
+  clickhouse-data:
+  mqtt-data:

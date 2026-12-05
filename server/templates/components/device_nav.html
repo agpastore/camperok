@@ -1,0 +1,10 @@
+{# Navigazione tra le viste dello stesso camper, con pagina corrente e ritorno alla panoramica. #}<div class="device-context"><a href="{% url 'dashboard' %}">I miei camper</a><span aria-hidden="true">/</span><strong>{{ nav_device.display_name }}</strong></div>
+<nav class="device-nav" aria-label="Funzioni di {{ nav_device.display_name }}">
+{% with page=request.resolver_match.url_name %}
+<a href="{% url 'device-position' nav_device.id %}" {% if page == 'device-position' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='map' %}Posizione</a>
+<a href="{% url 'device-routes' nav_device.id %}" {% if page == 'device-routes' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='route' %}Percorsi</a>
+<a href="{% url 'device-telemetry' nav_device.id %}" {% if page == 'device-telemetry' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='energy' %}Energia</a>
+<a href="{% url 'event-history' nav_device.id %}" {% if page == 'event-history' or page == 'event-detail' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='events' %}Eventi</a>
+<a href="{% url 'device-notifications' nav_device.id %}" {% if page == 'device-notifications' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='bell' %}Notifiche</a>
+<a href="{% url 'device-access' nav_device.id %}" {% if page == 'device-access' or page == 'pin-activation' %}aria-current="page"{% endif %}>{% include 'components/icon.html' with name='users' %}Utenti e PIN</a>
+{% endwith %}</nav>

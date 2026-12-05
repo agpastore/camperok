@@ -1,0 +1,30 @@
+{# Vista dei percorsi con selezione delle date, riepilogo, mappa e tratti per giornata. #}{% extends "base.html" %}{% load static %}
+{% block title %}Percorsi · CamperOk{% endblock %}{% block styles %}<link rel="stylesheet" href="{% static 'fleet/routes.css' %}?v=20261101-01">
+{% endblock %}{% block content %}
+<div id="route-app" data-device="{{ device.id }}">
+<div class="route-heading"><div><p class="eyebrow">{{ device.display_name }}</p><h1>I tuoi percorsi</h1></div></div>
+<form id="route-filter" class="route-filter">
+<label>Dal<input id="from-date" type="date" value="{{ from_date }}" required></label>
+<label>Al<input id="to-date" type="date" value="{{ to_date }}" required></label>
+<button type="submit" id="load-routes">Mostra percorsi</button>
+<div class="quick-dates"><button type="button" data-days="1">Oggi</button><button type="button" data-days="7">7 giorni</button><button type="button" data-days="30">30 giorni</button></div>
+</form>
+<p id="route-status" role="status" aria-live="polite">Caricamento dello storico…</p>
+<div class="route-stats" aria-label="Riepilogo periodo">
+<div><span>Distanza GPS stimata</span><strong id="distance">—</strong><small>Limitata ai tratti utilizzabili</small></div>
+<div><span>Posizioni utilizzabili</span><strong id="samples">—</strong><small id="samples-detail">Nel periodo selezionato</small></div>
+<div><span>Giorni con dati</span><strong id="days">—</strong><small>Inclusi i giorni con dati insufficienti</small></div>
+</div>
+<div class="route-map-shell">
+<div class="map-toolbar"><div><strong id="map-title">Tracce del periodo</strong><span class="map-legend"><i></i> Tratti conteggiati</span></div><button type="button" id="fit-map" disabled>Inquadra percorso</button></div>
+<div id="route-map" role="region" aria-label="Mappa dei percorsi GPS"></div>
+<p id="map-message" role="status">Caricamento mappa…</p>
+</div>
+<div class="route-details">
+<section class="route-table"><div class="table-heading"><h3>Riepilogo giornaliero</h3><button id="all-days" type="button" disabled>Tutto il periodo</button></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Riepilogo, tabella scorrevole"><table><thead><tr><th>Giorno</th><th>Km stimati</th><th>Finestra dati</th><th>Qualità</th></tr></thead><tbody id="route-days"><tr><td colspan="4">In attesa dei dati.</td></tr></tbody></table></div></section>
+<aside class="route-notes"><p id="quality-note">I chilometri sono una stima GPS: segnale debole, soste e dati mancanti possono modificarla.</p><details><summary>Come viene calcolata</summary><p>Le linee mostrano solo i tratti inclusi nella stima; le interruzioni restano separate.</p><p>Accuratezza dichiarata entro 50 m, intervallo massimo 2 minuti, stessa sessione del telefono e velocità compatibile con il mezzo (entro 160 km/h). Movimenti entro la soglia di incertezza non vengono sommati.</p><p>Un tratto valido che attraversa mezzanotte viene ripartito per durata. Gli orari sono italiani, anche durante il cambio dell’ora.</p><p>Massimo 31 giorni e 20.000 posizioni per richiesta. Riduci il periodo se lo storico è troppo esteso.</p></details></aside>
+</div></div>
+{{ maps_key|json_script:"maps-web-key" }}
+<script src="{% static 'fleet/routes.js' %}?v=20261031-04" defer></script>
+{% endblock %}

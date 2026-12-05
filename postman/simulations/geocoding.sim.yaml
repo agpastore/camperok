@@ -1,0 +1,6 @@
+# Collega il percorso locale della simulazione di geocoding inverso al relativo sostituto.
+simulation: camperok-geocoding
+routing: path
+mocks:
+  - routeKey: google
+    path: ../mocks/geocoding/config.yaml

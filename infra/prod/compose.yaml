@@ -1,0 +1,196 @@
+# Stack di produzione con storage interno, reverse proxy sull’host e servizi con limiti di risorse.
+name: camperok
+
+# Opzioni condivise per ripartenza, log e isolamento dei processi.
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+  security_opt: ["no-new-privileges:true"]
+
+# Impostazioni comuni dei servizi Django, worker MQTT e notifiche.
+x-app-env: &app-env
+  CAMPEROK_RELEASE: ${CAMPEROK_RELEASE:?Set deployment release}
+  CAMPEROK_SOURCE_URL: ${CAMPEROK_SOURCE_URL:-}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Initialize production secrets}
+  DJANGO_DEBUG: "0"
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set the instance HTTPS origin}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${PUBLIC_BASE_URL:?Set the instance HTTPS origin}
+  DJANGO_BEHIND_PROXY: "1"
+  MYSQL_HOST: mysql
+  MYSQL_DATABASE: camperok
+  MYSQL_USER: camperok
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Initialize production secrets}
+  MQTT_WORKER_PASSWORD: ${MQTT_WORKER_PASSWORD:?Initialize production secrets}
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Initialize production secrets}
+  NOTIFICATION_TEMPLATE_DIR: /notification-templates/current
+
+services:
+  # Base relazionale accessibile dalla rete storage.
+  mysql:
+    <<: *common
+    image: ${MYSQL_IMAGE:?Pin images first}
+    mem_limit: 640m
+    pids_limit: 128
+    environment:
+      MYSQL_DATABASE: camperok
+      MYSQL_USER: camperok
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Initialize production secrets}
+    command: ["--innodb-buffer-pool-size=128M", "--max-connections=40", "--performance-schema=OFF", "--table-open-cache=256", "--innodb-redo-log-capacity=64M", "--skip-log-bin"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    networks: [storage]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h localhost -u camperok -D camperok -e 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
+  # Archivio delle serie con limiti distinti da quelli del database operativo.
+  clickhouse:
+    <<: *common
+    image: ${CLICKHOUSE_IMAGE:?Pin images first}
+    mem_limit: 1024m
+    pids_limit: 512
+    environment:
+      CLICKHOUSE_DB: camperok
+      CLICKHOUSE_USER: camperok
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ../dev/clickhouse-init.sql:/docker-entrypoint-initdb.d/001-positions.sql:ro
+      - ./clickhouse/config.xml:/etc/clickhouse-server/config.d/camperok.xml:ro
+      - ./clickhouse/users.xml:/etc/clickhouse-server/users.d/camperok.xml:ro
+    networks: [storage]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8123/ping | grep -q Ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
+  # Riceve il WSS inoltrato dal proxy e legge l’ultima generazione di credenziali da un mount in sola lettura.
+  broker:
+    <<: *common
+    image: ${MOSQUITTO_IMAGE:?Pin images first}
+    mem_limit: 64m
+    pids_limit: 64
+    environment:
+      CAMPEROK_DYNAMIC_AUTH: "1"
+    entrypoint: ["sh", "/bootstrap/start.sh"]
+    ports: ["127.0.0.1:19001:9001"]
+    volumes:
+      - ../dev/mosquitto/start.sh:/bootstrap/start.sh:ro
+      - ../dev/mosquitto/mosquitto.conf:/bootstrap/mosquitto.conf:ro
+      - ../dev/mosquitto/acl:/bootstrap/acl:ro
+      - ./secrets/mqtt-passwords:/bootstrap/passwords:ro
+      - mqtt-data:/mosquitto/data
+      - /opt/camperok/broker-auth:/auth:ro
+    networks: [edge, storage]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z -w 2 127.0.0.1 1883 && nc -z -w 2 127.0.0.1 9001"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Serve pagine e API e pubblica la porta HTTP soltanto su loopback per Nginx.
+  web:
+    <<: *common
+    image: camperok-server:${CAMPEROK_RELEASE:?Set deployment release}
+    build:
+      context: ../../server
+      dockerfile: Dockerfile.production
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:?Pin images first}
+    mem_limit: 256m
+    pids_limit: 64
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    environment: *app-env
+    env_file:
+      - path: ./secrets/web-push-public.env
+        required: false
+      - path: ./secrets/google-maps-web.env
+        required: false
+      - path: ./secrets/google-geocoding.env
+        required: false
+    volumes: ["/opt/camperok/notification-templates:/notification-templates:ro", "/opt/camperok/android-updates:/android-updates:ro"]
+    ports: ["127.0.0.1:18000:8000"]
+    networks: [edge, storage]
+    depends_on:
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; from urllib.parse import urlsplit; host=urlsplit(os.environ['PUBLIC_BASE_URL']).netloc; r=urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/v1/health/live', headers={'Host':host,'X-Forwarded-Proto':'https'}),timeout=4); assert r.status==200"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  # Acquisisce da MQTT e aggiorna gli snapshot delle ACL.
+  worker:
+    <<: *common
+    image: camperok-server:${CAMPEROK_RELEASE:?Set deployment release}
+    mem_limit: 192m
+    pids_limit: 64
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    environment:
+      <<: *app-env
+      MQTT_AUTH_DIRECTORY: /auth
+      MQTT_AUTH_SEED: /auth/bootstrap-passwords
+    volumes:
+      - /opt/camperok/broker-auth:/auth
+    command: ["python", "manage.py", "mqtt_worker"]
+    networks: [storage]
+    depends_on:
+      mysql: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+      broker: {condition: service_healthy}
+
+  # Elabora presenza e consegne esterne, incluso il percorso verso il relay SMTP privato.
+  notifications:
+    <<: *common
+    image: camperok-server:${CAMPEROK_RELEASE:?Set deployment release}
+    mem_limit: 128m
+    pids_limit: 64
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    environment: *app-env
+    env_file:
+      - path: ./secrets/web-push.env
+        required: false
+      - path: ./secrets/notifications.env
+        required: false
+      - path: ./secrets/google-geocoding.env
+        required: false
+    volumes: ["/opt/camperok/notification-templates:/notification-templates:ro"]
+    command: ["python", "manage.py", "notification_worker"]
+    networks:
+      edge: {}
+      storage: {}
+      smtp:
+        ipv4_address: ${CAMPEROK_SMTP_WORKER_IP:-172.30.246.2}
+    depends_on:
+      mysql: {condition: service_healthy}
+
+# Separa l’uscita dei frontend, i database interni e l’eventuale relay SMTP.
+networks:
+  smtp:
+    external: true
+    name: camperok_smtp
+  edge: {}
+  storage:
+    internal: true
+# Archivi persistenti indipendenti dalla singola release.
+volumes:
+  mysql-data:
+  clickhouse-data:
+  mqtt-data:

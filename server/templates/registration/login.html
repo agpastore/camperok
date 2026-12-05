@@ -1,0 +1,12 @@
+{# Pagina di autenticazione con feedback sugli errori e ritorno alla risorsa richiesta. #}{% extends "base.html" %}{% block title %}Accedi · CamperOk{% endblock %}{% block content %}
+<section class="login-card">
+<span class="login-icon">{% include 'components/icon.html' with name='camper' %}</span>
+<h1>Accedi</h1>
+<p class="muted">Accedi per controllare il tuo camper.</p>
+{% if form.errors %}<p class="form-error" role="alert">Nome utente o password non corretti.</p>{% endif %}
+<form method="post">{% csrf_token %}
+<label for="id_username">Nome utente</label><input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" autofocus required maxlength="150" value="{{ form.username.value|default:'' }}">
+<label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required>
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button type="submit">Entra in CamperOk {% include 'components/icon.html' with name='arrow' %}</button></form>
+</section>
+{% endblock %}

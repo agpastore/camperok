@@ -1,0 +1,7 @@
+# Dipendenze aggiuntive per l’esecuzione delle verifiche e il controllo degli schemi JSON.
+-r requirements.txt
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+attrs==26.1.0
+referencing==0.37.0
+rpds-py==2026.9.1

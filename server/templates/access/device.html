@@ -1,0 +1,24 @@
+{# Elenca concessioni PIN, attivazioni e revisioni confermate dal dispositivo. #}{% extends "base.html" %}{% load tz fleet_ui %}{% block title %}Utenti e PIN · CamperOk{% endblock %}{% block content %}
+<h1>Utenti e PIN del telefono</h1>
+<p class="muted">Chi è abilitato qui può attivare e disattivare il sistema dal telefono con il proprio PIN. Il PIN si sceglie solo sul telefono.</p>
+{% timezone "Europe/Rome" %}
+<section class="sync-card {% if device.access_revision != device.access_applied_revision or not device.access_seen_at %}pending{% else %}synced{% endif %}">
+<div><h2 class="section-title">{% if not device.access_seen_at %}In attesa del primo collegamento{% elif device.access_revision != device.access_applied_revision %}Modifiche in attesa del telefono{% else %}Telefono sincronizzato{% endif %}</h2>
+<p>{% if device.access_seen_at %}Ultima conferma dal telefono {{ device.access_seen_at|ago }} <span class="muted">({{ device.access_seen_at|date:'d/m/Y H:i' }})</span>{% else %}Il telefono non ha ancora confermato nessuna configurazione.{% endif %}</p>
+{% if device.access_revision != device.access_applied_revision %}<p class="muted">Una revoca diventa effettiva sul telefono solo dopo la sincronizzazione: fino ad allora, offline, il PIN revocato funziona ancora.</p>{% endif %}</div>
+<a class="button secondary" href="{{ request.path }}">Aggiorna</a>
+</section>
+<section><h2 class="section-title">PIN abilitati</h2>
+<ul class="grant-list">{% for grant in grants %}<li class="{% if grant.revoked_revision %}revoked{% endif %}"><div><strong>{{ grant.user.display_label }}</strong><small>{% if grant.revoked_revision %}Revocato · {% if device.access_applied_revision >= grant.revoked_revision and not grant.installed %}rimozione confermata{% else %}rimozione in attesa del telefono{% endif %}{% elif grant.installed %}PIN installato sul telefono{% else %}Da associare sul telefono{% endif %}</small></div>
+<div class="grant-actions">{% if not grant.revoked_revision and not grant.installed %}<form method="post" action="{% url 'pin-activation' grant.id %}">{% csrf_token %}<button>Codice di associazione</button></form>{% endif %}{% if not grant.revoked_revision %}<form method="post" action="{% url 'pin-revoke' grant.id %}" data-confirm="Revocare il PIN di {{ grant.user.username }}? Non potrà più attivare o disattivare il sistema da questo telefono dopo la sincronizzazione.">{% csrf_token %}<button class="danger">Revoca PIN</button></form>{% endif %}</div></li>
+{% empty %}<li class="grant-empty">Nessun PIN gestito dal cloud. L’eventuale PIN locale già presente sul telefono resta valido.</li>{% endfor %}</ul>
+</section>
+<section><h2 class="section-title">Abilita un utente</h2>
+{% if managers %}<form method="post" class="inline-form">{% csrf_token %}<div><label for="user">Utente</label><select id="user" name="user_id" required>{% for manager in managers %}<option value="{{ manager.id }}">{{ manager.get_full_name|default:manager.username }}</option>{% endfor %}</select></div><button>Abilita PIN</button></form>
+<p class="muted">Dopo l’abilitazione genera il codice di associazione e inseriscilo sul telefono. Il primo PIN cloud può riutilizzare quello locale.</p>
+{% else %}<p class="muted">Tutti gli utenti attivi hanno già un PIN su questo telefono. Per sostituirne uno, revocalo e abilitalo di nuovo.</p>{% endif %}
+</section>
+<section><h2 class="section-title">Registro accessi</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Registro accessi, tabella scorrevole"><table><thead><tr><th>Quando</th><th>Operazione</th><th>Utente</th><th>Eseguita da</th></tr></thead><tbody>{% for audit in audits %}<tr><td title="{{ audit.created_at|date:'d/m/Y H:i:s' }}">{{ audit.created_at|date:'d/m/Y H:i' }}</td><td>{{ audit.action|audit_action }}</td><td>{{ audit.target_user.display_label|default:"—" }}</td><td>{{ audit.actor.display_label|default:"telefono" }}</td></tr>{% empty %}<tr><td colspan="4">Nessuna operazione.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endtimezone %}
+<details class="usage-note tech-details"><summary>Dati tecnici di sincronizzazione</summary><p>Versione cloud {{ device.access_revision }} · confermata dal telefono {{ device.access_applied_revision }}</p></details>
+{% endblock %}

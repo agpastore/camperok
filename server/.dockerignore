@@ -1,0 +1,5 @@
+# Esclude file locali, cache e segreti dal contesto con cui si costruisce l’immagine server.
+__pycache__
+*.pyc
+*.sqlite3
+.env

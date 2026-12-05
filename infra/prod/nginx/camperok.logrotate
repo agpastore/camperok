@@ -1,0 +1,15 @@
+# Definisce la rotazione dei log del virtual host e la riapertura delle destinazioni da parte di Nginx.
+/var/log/nginx/camperok-access.log /var/log/nginx/camperok-error.log {
+    su www-data adm
+    daily
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        invoke-rc.d nginx rotate >/dev/null 2>&1
+    endscript
+}

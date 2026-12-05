@@ -1,0 +1,11 @@
+{# Mostra le conseguenze prima di confermare la rimozione dell’account. #}{% extends "base.html" %}{% block title %}Elimina utente · CamperOk{% endblock %}{% block content %}
+<p class="back-link"><a href="{% url 'access-user-edit' target.id %}">← Profilo utente</a></p>
+<h1>Elimina utente</h1>
+<section><h2 class="section-title">{{ target.username }}</h2>
+<p>Il profilo e l’accesso web saranno rimossi definitivamente. L’operazione non può essere annullata.</p>
+<ul><li>Tutti i PIN associati saranno revocati.</li><li>Le registrazioni per le notifiche push di questo utente saranno rimosse.</li><li>Lo storico sarà conservato con l’indicazione «Utente eliminato».</li></ul>
+<p><strong>Un telefono offline continuerà ad accettare il PIN fino alla prossima sincronizzazione.</strong> Puoi controllare la conferma in «Utenti e PIN» del telefono.</p>
+{% if allowed %}<form method="post">{% csrf_token %}{{ form.as_p }}<div class="grant-actions"><button type="submit" class="danger">Elimina definitivamente</button><a class="button secondary" href="{% url 'access-user-edit' target.id %}">Annulla</a></div></form>
+{% else %}<p>Non puoi eliminare il tuo account corrente o l’ultimo gestore attivo.</p><a class="button secondary" href="{% url 'access-user-edit' target.id %}">Torna al profilo</a>{% endif %}
+</section>
+{% endblock %}

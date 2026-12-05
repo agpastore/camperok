@@ -1,0 +1,93 @@
+# Contratto OpenAPI per gestione delle sottoscrizioni Web Push, usato per documentare le chiamate delle applicazioni.
+openapi: 3.1.0
+info:
+  title: CamperOk Web Push management
+  version: '1.0.0'
+  description: Same-origin authenticated web endpoints. POST requires the Django CSRF cookie/token. Endpoints and keys are never returned. No public bearer API.
+servers:
+  - url: https://camperok.example.org
+security:
+  - session: []
+paths:
+  /devices/{device_id}/push/:
+    parameters:
+      - $ref: '#/components/parameters/device'
+    get:
+      operationId: listPushSubscriptions
+      responses:
+        '200':
+          description: VAPID public_key and this user's subscriptions (id, label, enabled, updated_at), Cache-Control private no-store.
+        '302': {description: Login required}
+        '404': {description: Camper unavailable}
+    post:
+      operationId: registerPushSubscription
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label, subscription]
+              properties:
+                label: {type: string, minLength: 1, maxLength: 80}
+                subscription:
+                  type: object
+                  required: [endpoint, keys]
+                  properties:
+                    endpoint: {type: string, format: uri, maxLength: 2048}
+                    keys:
+                      type: object
+                      required: [p256dh, auth]
+                      properties:
+                        p256dh: {type: string, description: Base64url uncompressed P-256 public point (65 bytes)}
+                        auth: {type: string, description: Base64url authentication secret (16 bytes)}
+      responses:
+        '200': {description: Idempotent registration returns id, enabled and policy_enabled; does not activate the camper policy or replay history.}
+        '302': {description: Login required}
+        '400': {description: Invalid subscription or unsupported endpoint; maximum JSON body 8192 bytes.}
+        '403': {description: CSRF rejected}
+        '404': {description: Camper unavailable}
+        '409': {description: Endpoint belongs to another user or 10 active browsers quota reached.}
+        '503': {description: VAPID public key not configured}
+  /devices/{device_id}/push/{subscription_id}/{operation}/:
+    parameters:
+      - $ref: '#/components/parameters/device'
+      - name: subscription_id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: operation
+        in: path
+        required: true
+        schema: {type: string, enum: [test, revoke]}
+    post:
+      operationId: managePushSubscription
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      responses:
+        '200': {description: Revoked for this camper only; pending retries cancelled. Other campers unaffected. An already accepted push may still arrive.}
+        '202': {description: Test queued for this subscription only; returns queued and job_id. No email or Telegram side effects.}
+        '302': {description: Login required}
+        '403': {description: CSRF rejected}
+        '404': {description: Not owned by the current user or no target for this camper}
+        '409': {description: Subscription or notification policy disabled}
+        '429': {description: Test rate limit one per minute per browser}
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: sessionid
+  parameters:
+    device:
+      name: device_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    csrf:
+      name: X-CSRFToken
+      in: header
+      required: true
+      schema: {type: string}

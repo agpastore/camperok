@@ -1,0 +1,8 @@
+<!-- Marcatore del camper disegnato per la cartografia web e Android. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="64" viewBox="0 0 56 64">
+  <path fill="#ffffff" d="M28,2 C42,2 53,12 53,26 C53,41 42,48 28,62 C14,48 3,41 3,26 C3,12 14,2 28,2 Z"/>
+  <path fill="#0c343b" d="M28,5 C40.5,5 50,14 50,26 C50,39 40,46 28,57.5 C16,46 6,39 6,26 C6,14 15.5,5 28,5 Z"/>
+  <path fill="#72d5b1" d="M12,19 L15,16 H31 L34,19 V21 H38 L44,28 V35 H14 L12,33 Z"/>
+  <path fill="#0c343b" d="M16,20 H22 V25 H16 Z M25,20 H30 V25 H25 Z M36,24 H38 L41,28 H36 Z M16,35 A5,5 0,1 0,26,35 A5,5 0,1 0,16,35 M32,35 A5,5 0,1 0,42,35 A5,5 0,1 0,32,35"/>
+  <path fill="#72d5b1" d="M18,35 A3,3 0,1 0,24,35 A3,3 0,1 0,18,35 M34,35 A3,3 0,1 0,40,35 A3,3 0,1 0,34,35"/>
+</svg>

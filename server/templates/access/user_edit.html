@@ -1,0 +1,6 @@
+{# Rende modificabili i dati del profilo e la password nel rispetto dei vincoli di accesso. #}{% extends "base.html" %}{% block title %}Profilo utente · CamperOk{% endblock %}{% block content %}
+<p><a href="{% url 'access-users' %}">← Utenti</a></p><h1>{{ target.username }}</h1>
+<section><h3>Profilo e accesso</h3><form method="post">{% csrf_token %}<input type="hidden" name="action" value="profile">{{ profile_form.as_p }}<button>Salva profilo</button></form></section>
+<section><h3>Password web</h3><form method="post">{% csrf_token %}<input type="hidden" name="action" value="password">{{ password_form.as_p }}<button>Imposta password</button></form></section>
+{% if target.pk != request.user.pk %}<section><h2 class="section-title">Elimina utente</h2><p>Rimuovi definitivamente il profilo e revoca tutti i suoi PIN. Lo storico rimane disponibile come «Utente eliminato».</p><a class="button danger" href="{% url 'access-user-delete' target.id %}">Elimina utente…</a></section>{% endif %}
+{% endblock %}

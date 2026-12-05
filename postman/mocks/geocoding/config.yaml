@@ -1,0 +1,11 @@
+# Definisce il sostituto HTTP locale per geocoding inverso con risposte sintetiche ripetibili.
+version: 1
+name: google-geocoding-contract-subset
+slug: google-geocoding
+protocol: http
+port: 4501
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

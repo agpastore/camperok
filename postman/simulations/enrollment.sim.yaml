@@ -1,0 +1,6 @@
+# Collega il percorso locale della simulazione di associazione del telefono al relativo sostituto.
+simulation: camperok-enrollment
+routing: path
+mocks:
+  - routeKey: api
+    path: ../mocks/enrollment/config.yaml

@@ -1,0 +1,5 @@
+{
+  "armed_interval_ms": 5000,
+  "config_version": 1,
+  "disarmed_interval_ms": 30000
+}

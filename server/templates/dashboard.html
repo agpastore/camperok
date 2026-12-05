@@ -1,0 +1,45 @@
+{# Rende le schede dei camper, lo stato della protezione e il form per il comando remoto. #}{% extends "base.html" %}{% load static tz fleet_ui %}
+{% block title %}Panoramica · CamperOk{% endblock %}
+{% block content %}
+<h1 class="page-title">Panoramica</h1>
+{% csrf_token %}
+<p><a class="button secondary" href="{% url 'enrollment-home' %}">Associa o rinnova un telefono</a></p>
+{% for device in devices %}
+<section class="device-card" data-device="{{ device.id }}" data-name="{{ device.display_name }}" data-state="unknown" data-online="false" data-phase="unknown">
+<div class="alarm-banner" role="alert" hidden>{% include 'components/icon.html' with name='alert' %}<div><strong>ALLARME: spostamento rilevato</strong><span>Controlla subito dove si trova il camper.</span></div><a class="button" href="{% url 'device-position' device.id %}">Vedi posizione</a></div>
+<div class="device-card-header"><div class="device-title"><span class="device-avatar">{% include 'components/icon.html' with name='camper' %}</span><h2>{{ device.display_name }}</h2></div>
+<p class="connection"><span class="connection-badge">Verifica collegamento…</span><small class="last-contact"></small></p></div>
+<div class="device-card-body">
+<div class="protection-row">
+<div><h3 class="sr-only">Protezione</h3><p class="state">In aggiornamento…</p><p class="protection"></p></div>
+<div class="command-box"><button type="button" class="command" disabled>{% include 'components/icon.html' with name='shield' %}<span>Attendi lo stato</span></button><p class="command-hint"></p></div>
+</div>
+<p class="feedback" role="status"></p>
+<div class="summary-grid">
+<a class="summary-tile" href="{% url 'device-position' device.id %}">{% include 'components/icon.html' with name='map' %}<span>Posizione GPS</span><strong data-field="position">—</strong><small data-field="position-detail">In attesa dei dati</small></a>
+<a class="summary-tile" href="{% url 'device-telemetry' device.id %}">{% include 'components/icon.html' with name='battery' %}<span>Batteria servizi</span><strong data-field="battery">—</strong><small data-field="battery-detail">In attesa dei dati</small></a>
+<a class="summary-tile" href="{% url 'device-telemetry' device.id %}">{% include 'components/icon.html' with name='sun' %}<span>Solare</span><strong data-field="solar">—</strong><small data-field="solar-detail">In attesa dei dati</small></a>
+<div class="summary-tile">{% include 'components/icon.html' with name='phone' %}<span>Telefono</span><strong data-field="phone">—</strong><small data-field="phone-detail">In attesa dei dati</small></div>
+</div>
+{% if device.last_event %}{% timezone "Europe/Rome" %}<a class="last-event tone-{{ device.last_event.kind|event_tone }}" href="{% url 'event-detail' device.id device.last_event.id %}"><span>Ultimo evento</span><strong>{{ device.last_event.title }}</strong><time datetime="{{ device.last_event.occurred_at|date:'c' }}" title="{{ device.last_event.occurred_at|date:'d/m/Y H:i:s' }}">{{ device.last_event.occurred_at|ago }}</time></a>{% endtimezone %}{% endif %}
+<nav class="device-shortcuts" aria-label="Funzioni di {{ device.display_name }}">
+<a href="{% url 'device-position' device.id %}">{% include 'components/icon.html' with name='map' %}Posizione</a>
+<a href="{% url 'device-routes' device.id %}">{% include 'components/icon.html' with name='route' %}Percorsi</a>
+<a href="{% url 'device-telemetry' device.id %}">{% include 'components/icon.html' with name='energy' %}Energia</a>
+<a href="{% url 'event-history' device.id %}">{% include 'components/icon.html' with name='events' %}Eventi</a>
+<a href="{% url 'device-notifications' device.id %}">{% include 'components/icon.html' with name='bell' %}Notifiche</a>
+<a href="{% url 'device-access' device.id %}">{% include 'components/icon.html' with name='users' %}Utenti e PIN</a>
+</nav>
+<div class="device-details"><details><summary>Esiti degli ultimi comandi</summary><p class="sync-status muted"></p><ul class="commands"><li>In attesa dei dati.</li></ul></details><details><summary>Ultimi allarmi di spostamento</summary><ul class="movement-events"><li>In attesa dei dati.</li></ul></details></div>
+</div></section>
+{% empty %}<section class="empty-state"><h2>Nessun camper registrato</h2><p>I dispositivi associati compariranno qui.</p></section>{% endfor %}
+<dialog class="confirm-dialog" id="disarm-dialog" aria-labelledby="disarm-title">
+<form method="dialog">
+<h2 id="disarm-title">Disattivare la protezione?</h2>
+<p><strong data-dialog-name></strong> non segnalerà più gli spostamenti finché la protezione non verrà riattivata.</p>
+{# Fase 2: qui il campo PIN, verificato poi dall'app sul telefono. #}
+<div class="dialog-actions"><button type="submit" value="cancel" class="secondary">Annulla</button><button type="submit" value="confirm" class="danger-solid">Disattiva</button></div>
+</form>
+</dialog>
+<script src="{% static 'fleet/dashboard.js' %}?v=20261101-01" defer></script>
+{% endblock %}

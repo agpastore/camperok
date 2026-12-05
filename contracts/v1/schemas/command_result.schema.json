@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "armed": {
+      "title": "Armed",
+      "type": "boolean"
+    },
+    "command_id": {
+      "format": "uuid",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "device_id": {
+      "format": "uuid",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "applied",
+        "rejected"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "reason": {
+      "enum": [
+        "changed",
+        "unchanged",
+        "expired",
+        "clock_unavailable",
+        "future_command",
+        "stale_revision",
+        "state_conflict",
+        "queue_full"
+      ],
+      "title": "Reason",
+      "type": "string"
+    },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "state_version": {
+      "minimum": 0,
+      "title": "State Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "command_id",
+    "revision",
+    "outcome",
+    "reason",
+    "armed",
+    "state_version"
+  ],
+  "title": "CommandResult",
+  "type": "object"
+}

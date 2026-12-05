@@ -1,0 +1,2 @@
+{{ device_name }} · {{ gps_reason }}
+Tocca per i dettagli.

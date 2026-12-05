@@ -1,0 +1,11 @@
+# Definisce il sostituto HTTP locale per associazione del telefono con risposte sintetiche ripetibili.
+version: 1
+name: camperok-enrollment
+slug: camperok-enrollment
+protocol: http
+port: 4502
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

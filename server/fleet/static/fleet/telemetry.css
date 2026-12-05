@@ -1,0 +1,108 @@
+/* Stili delle schede energetiche, dei grafici navigabili e della tabella paginata delle letture. */
+.energy-heading, .energy-section-heading { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.energy-status { font-size: 0.9rem; color: var(--muted); min-height: 20px; }
+.energy-status.error { color: var(--warning); }
+.energy-sources { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 16px; }
+.energy-card { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.energy-card h3 { font-size: 1.25rem; }
+.energy-card-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.energy-badge { display: inline-block; padding: 5px 9px; border-radius: 20px; font-size: 0.9rem; white-space: nowrap; background: var(--accent-soft); color: var(--accent); }
+.energy-badge.stale, .energy-badge.future, .energy-badge.unverified { color: var(--warning); background: var(--warning-soft); }
+.energy-card-values { display: flex; gap: 18px; flex-wrap: wrap; margin: 22px 0 14px; }
+.energy-card-values strong { font-size: 1.8125rem; letter-spacing: -.04em; display: block; }
+.energy-card-values small { font-size: 0.9rem; color: var(--muted); }
+.energy-card-time, .energy-card-state { font-size: 0.9rem; color: var(--muted); margin: 8px 0; }
+.energy-card-state { color: var(--text); } .energy-card-error { color: var(--warning); }
+.energy-note { font-size: 0.9rem; line-height: 1.7; color: var(--muted); }
+.energy-history, .energy-table-section { margin: 28px 0; }
+.energy-zone { font-size: 0.9rem; color: var(--muted); }
+/* Raccoglie filtri, scorciatoie e controlli di periodo senza imporre larghezze fisse. */
+#energy-filter { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; margin: 22px 0 12px; }
+#energy-filter label { font-size: 0.9rem; color: var(--muted); min-width: 0; }
+#energy-filter input, #energy-filter select { margin: 6px 0 0; }
+#energy-filter select { max-width: 340px; }
+.energy-shortcuts { display: flex; gap: 6px; }
+.energy-shortcuts button, #refresh-live, .energy-pagination button { background: var(--surface); color: var(--text); border: 1px solid var(--line); padding: 10px 14px; font-size: 0.9rem; }
+.energy-stats { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 22px 0; }
+.energy-stats strong { display: block; font-size: 1.4375rem; font-weight: 600; }
+.energy-stats small { color: var(--muted); font-size: 0.9rem; }
+/* Definisce cornice, assi e indicatore per l’ispezione delle serie SVG. */
+.energy-chart { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; }
+.energy-chart h4 { font-size: 1rem; margin: 0 0 10px; }
+.energy-chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.energy-chart .chart-grid { stroke: var(--line); stroke-width: 1; }
+.energy-chart .chart-label { fill: var(--muted); font: 12px system-ui,sans-serif; }
+.energy-chart .chart-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.energy-chart .chart-hover { stroke: var(--muted); stroke-dasharray: 4 4; pointer-events: none; }
+.energy-chart-readout { min-height: 44px; font-size: 0.9rem; line-height: 1.6; color: var(--text); margin-top: 8px; }
+.energy-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
+.energy-legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+.energy-chart-empty { padding: 22px 0; color: var(--muted); font-size: 0.9rem; }
+.energy-table-scroll th { white-space: nowrap; } .energy-table-scroll td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.energy-table-scroll details { max-width: 360px; white-space: normal; border: 0; padding: 0; }
+.energy-table-scroll details dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font-size: 0.9rem; }
+.energy-table-scroll details dd { margin: 0; text-align: right; }
+.energy-pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; font-size: 0.9rem; color: var(--muted); }
+.energy-explanation { max-width: 850px; line-height: 1.7; font-size: 0.9rem; color: var(--muted); padding-bottom: 24px; }
+.energy-explanation h3 { font-size: 1.0625rem; color: var(--text); }
+@media(max-width:760px) {
+  .energy-heading { align-items: start; flex-wrap: wrap; }
+  .energy-sources { grid-template-columns: 1fr; } .energy-history, .energy-table-section { padding: 16px; } .energy-chart { padding: 10px; }
+  .energy-zone { display: none; } #energy-filter label:first-child { width: 100%; } #energy-filter select { width: 100%; max-width: none; }
+  #energy-filter label { flex: 1 1 120px; } .energy-card-values strong { font-size: 1.6875rem; }
+  .energy-table-scroll th, .energy-table-scroll td { padding: 12px 8px; } .energy-chart-readout { min-height: 60px; }
+  .energy-pagination { gap: 6px; } .energy-pagination button { font-size: 0.9rem; padding: 9px; }
+}
+
+.energy-section-heading,.energy-pagination,.energy-shortcuts {flex-wrap:wrap}
+@media(max-width:760px){
+ #energy-filter label {flex:1 1 100%}
+ .energy-pagination button {min-height:52px;font-size:.9rem}
+ .energy-table-scroll details dl {grid-template-columns:minmax(0,1fr)}
+ .energy-table-scroll details dd {text-align:left}
+}
+
+/* Schede compatte, grafici leggibili e righe di dettaglio su richiesta. */
+.energy-sources { grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 12px; }
+.energy-card { padding: 16px 18px; }
+.energy-card h3 { font-size: 1.125rem; margin: 0; }
+.energy-card-top { align-items: center; }
+.energy-badge { padding: 3px 9px; font-size: .8125rem; }
+.energy-card-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 12px 0 10px; }
+.energy-card-values strong { font-size: 1.5rem; white-space: nowrap; }
+.energy-card-values small { font-size: .8125rem; line-height: 1.3; display: block; }
+.energy-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.energy-card-meta { margin: 0; font-size: .875rem; color: var(--muted); min-width: 0; }
+.energy-card-meta .energy-card-state { color: var(--text); }
+.energy-card-meta .energy-card-time::before { content: " · "; }
+.energy-source-action { min-height: 40px; padding: 7px 14px; font-size: .875rem; flex: none; }
+.energy-history .section-title { margin-top: 0; }
+#energy-filter { margin: 12px 0 8px; }
+.energy-stats { display: grid; grid-template-columns: repeat(3,minmax(0,max-content)); gap: 8px 32px; margin: 14px 0; }
+.energy-stats strong { font-size: 1.25rem; }
+.energy-chart { padding: 14px 16px; margin-top: 12px; }
+.energy-chart h4 { margin-bottom: 6px; }
+.energy-chart-readout { min-height: 0; margin-top: 6px; }
+.energy-chart-readout:empty { margin: 0; }
+details.energy-table-section { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 24px; box-shadow: var(--shadow); }
+details.energy-table-section > summary { font-weight: 600; cursor: pointer; padding: 12px 0; }
+.energy-table-scroll th, .energy-table-scroll td { padding: 8px 12px; }
+.energy-table-scroll td summary { min-height: 0; padding: 0; }
+details.energy-table-section[open] { padding-bottom: 20px; }
+.energy-history, details.energy-table-section { margin: 20px 0; }
+@media(max-width:760px) {
+  .energy-heading h1 { margin: 0; } #refresh-live { min-height: 40px; padding: 7px 12px; }
+  .energy-card-values strong { font-size: 1.3125rem; }
+  #energy-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #energy-filter label, #energy-filter label:first-child { width: auto; }
+  #energy-filter label:first-child, #load-history, .energy-shortcuts { grid-column: 1 / -1; }
+  #energy-filter input { width: 100%; min-width: 0; }
+  .energy-shortcuts button { flex: 1; min-height: 42px; padding: 8px; }
+  .energy-stats { gap: 6px 18px; } .energy-stats strong { font-size: 1.0625rem; } .energy-stats small { font-size: .8125rem; }
+  .energy-chart { padding: 10px 10px 8px; }
+  details.energy-table-section { padding: 2px 16px; }
+  .energy-table-scroll th, .energy-table-scroll td { padding: 8px; }
+}
+.energy-card-time { white-space: nowrap; display: inline-block; }
+.energy-card-meta { flex: 1; }
+@media(max-width:380px) { .energy-card { padding: 14px; } .energy-card-values strong { font-size: 1.125rem; } .energy-card-values { gap: 8px; } }

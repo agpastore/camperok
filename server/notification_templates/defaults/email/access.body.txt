@@ -1,0 +1,4 @@
+Gestione accessi
+{{ device_name }} · {{ event_time }}
+{% if delayed %}{{ delay_note }}
+{% endif %}Dettagli: {{ detail_url }}

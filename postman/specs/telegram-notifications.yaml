@@ -1,0 +1,43 @@
+# Contratto OpenAPI per invio Telegram, usato per documentare le chiamate delle applicazioni.
+openapi: 3.0.3
+info:
+  title: Telegram sendMessage subset for CamperOk tests
+  version: '1.0'
+  description: Derived from https://core.telegram.org/bots/api#sendmessage and responseparameters. Synthetic credentials only.
+servers:
+  - url: https://api.telegram.org
+paths:
+  /bot{token}/sendMessage:
+    post:
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chat_id, text]
+              properties:
+                chat_id: {type: string}
+                text: {type: string, minLength: 1, maxLength: 4096}
+                link_preview_options: {type: object}
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              example: {ok: true, result: {message_id: 1, date: 1792846800, chat: {id: 123, type: private}, text: test}}
+        '429':
+          description: Retry after specified delay
+          content:
+            application/json:
+              example: {ok: false, error_code: 429, parameters: {retry_after: 120}}
+        '403':
+          description: Bot blocked or insufficient permissions
+          content:
+            application/json:
+              example: {ok: false, error_code: 403, description: Forbidden}

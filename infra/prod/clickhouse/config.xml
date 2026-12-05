@@ -1,0 +1,35 @@
+<!-- Regola memoria, thread e log ClickHouse per il profilo di distribuzione. -->
+<clickhouse>
+  <max_server_memory_usage>671088640</max_server_memory_usage>
+  <mark_cache_size>33554432</mark_cache_size>
+  <uncompressed_cache_size>8388608</uncompressed_cache_size>
+  <max_connections>64</max_connections>
+  <max_concurrent_queries>8</max_concurrent_queries>
+  <background_pool_size>4</background_pool_size>
+  <background_schedule_pool_size>4</background_schedule_pool_size>
+  <background_buffer_flush_schedule_pool_size>2</background_buffer_flush_schedule_pool_size>
+  <background_message_broker_schedule_pool_size>2</background_message_broker_schedule_pool_size>
+  <background_distributed_schedule_pool_size>2</background_distributed_schedule_pool_size>
+  <background_move_pool_size>2</background_move_pool_size>
+  <background_fetches_pool_size>2</background_fetches_pool_size>
+  <merge_tree>
+    <number_of_free_entries_in_pool_to_execute_mutation>2</number_of_free_entries_in_pool_to_execute_mutation>
+    <number_of_free_entries_in_pool_to_lower_max_size_of_merge>2</number_of_free_entries_in_pool_to_lower_max_size_of_merge>
+    <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>2</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>
+  </merge_tree>
+  <logger><level>warning</level><console>1</console><log remove="1"/><errorlog remove="1"/></logger>
+  <query_log remove="1"/>
+  <query_thread_log remove="1"/>
+  <trace_log remove="1"/>
+  <text_log remove="1"/>
+  <!-- On this small VPS, persistent diagnostic logs caused merge retries at
+       the server memory limit. Live system metrics and console warnings remain
+       available. Existing log tables need a separate, reversible detach. -->
+  <metric_log remove="1"/>
+  <asynchronous_metric_log remove="1"/>
+  <query_metric_log remove="1"/>
+  <part_log remove="1"/>
+  <error_log remove="1"/>
+  <background_schedule_pool_log remove="1"/>
+  <processors_profile_log remove="1"/>
+</clickhouse>

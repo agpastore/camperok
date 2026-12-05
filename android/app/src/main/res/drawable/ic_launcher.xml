@@ -1,0 +1,7 @@
+<!-- Icona dell’app CamperOk nel launcher di Android. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#0C1720" android:pathData="M0,0h48v48h-48z" />
+    <path android:fillColor="#58D3A3" android:pathData="M8,17L12,13H27L30,16V18H34L39,25V31H10L8,29Z" />
+    <path android:fillColor="#0C1720" android:pathData="M12,17H18V22H12ZM21,17H26V22H21ZM32,21H33L36,25H32ZM11,32A6,6 0,1 0,23,32A6,6 0,1 0,11,32M27,32A6,6 0,1 0,39,32A6,6 0,1 0,27,32" />
+    <path android:fillColor="#58D3A3" android:pathData="M13,32A4,4 0,1 0,21,32A4,4 0,1 0,13,32M29,32A4,4 0,1 0,37,32A4,4 0,1 0,29,32" />
+</vector>

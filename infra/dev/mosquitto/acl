@@ -1,0 +1,15 @@
+# Regole dello stack locale. Il worker accede per corsia, ogni telefono è limitato al proprio UUID.
+user worker
+topic read camperok/v1/devices/+/telemetry
+topic read camperok/v1/devices/+/events
+topic read camperok/v1/devices/+/state
+topic read camperok/v1/devices/+/command-results
+topic write camperok/v1/devices/+/commands
+topic write camperok/v1/devices/+/receipts
+
+pattern write camperok/v1/devices/%u/telemetry
+pattern write camperok/v1/devices/%u/events
+pattern write camperok/v1/devices/%u/state
+pattern write camperok/v1/devices/%u/command-results
+pattern read camperok/v1/devices/%u/commands
+pattern read camperok/v1/devices/%u/receipts

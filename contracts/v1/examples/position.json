@@ -1,0 +1,17 @@
+{
+  "boot_id": "11111111-1111-4111-8111-111111111111:1",
+  "device_id": "11111111-1111-4111-8111-111111111111",
+  "event_id": "33333333-3333-4333-8333-333333333333",
+  "observed_at": "2026-10-18T10:00:00Z",
+  "payload": {
+    "accuracy_m": 4.5,
+    "armed": true,
+    "config_version": 1,
+    "elapsed_realtime_ns": 123000000000,
+    "latitude": 45.0,
+    "longitude": 9.0,
+    "state_version": 1
+  },
+  "schema_version": 1,
+  "type": "position"
+}

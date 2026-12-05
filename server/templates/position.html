@@ -1,0 +1,18 @@
+{# Vista live del GPS con mappa, informazioni di freschezza e alternative quando non c’è un fix. #}{% extends "base.html" %}{% load static %}{% block title %}Posizione · CamperOk{% endblock %}{% block styles %}<link rel="stylesheet" href="{% static 'fleet/routes.css' %}?v=20261101-01">
+<link rel="stylesheet" href="{% static 'fleet/position.css' %}?v=20261101-01">
+{% endblock %}{% block content %}
+<div id="position-app" data-device="{{ device.id }}" data-name="{{ device.display_name }}" data-icon="{% static 'fleet/camper-marker.svg' %}">
+<div class="route-heading"><h1>Dov’è il camper</h1><p id="live-status" role="status">Connessione al cloud…</p></div>
+<div class="route-map-shell">
+<div id="live-map" role="region" aria-label="Mappa ultima posizione del camper"></div>
+<p id="map-message" role="status">Caricamento mappa…</p>
+<div class="map-toolbar">
+<label class="follow-label"><input type="checkbox" id="follow" checked> Segui il camper</label>
+<div class="map-actions"><button id="center-camper" type="button" class="secondary" disabled>Centra</button>
+<a id="open-maps" class="button secondary" href="#" target="_blank" rel="noopener" aria-disabled="true">{% include 'components/icon.html' with name='external' %}Apri in Maps</a>
+<a id="navigate-maps" class="button" href="#" target="_blank" rel="noopener" aria-disabled="true">{% include 'components/icon.html' with name='navigate' %}Naviga fin qui</a></div>
+</div></div>
+<div class="route-stats position-stats"><div><span>Rilevazione GPS</span><strong id="fix-age">—</strong><small id="fix-time">In attesa dei dati</small></div><div><span>Precisione</span><strong id="fix-accuracy">—</strong><small>Il cerchio sulla mappa mostra l’incertezza</small></div><div><span>Telefono</span><strong id="phone-status">—</strong><small id="phone-seen">In attesa dei dati</small></div></div>
+<details class="usage-note"><summary>Come leggere la posizione</summary><p>La mappa mostra l’ultima posizione GPS ricevuta e si aggiorna ogni 5 secondi. Una posizione vecchia resta visibile: il telefono online non garantisce una nuova rilevazione. Tocca il camper per data e ora del fix; spostando la mappa l’inseguimento si disattiva.</p></details>
+</div>{{ maps_key|json_script:"maps-web-key" }}<script src="{% static 'fleet/position.js' %}?v=20261101-01" defer></script>
+{% endblock %}

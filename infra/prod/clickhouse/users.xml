@@ -1,0 +1,10 @@
+<!-- Definisce i limiti delle query e le impostazioni del profilo ClickHouse. -->
+<clickhouse>
+  <profiles>
+    <default>
+      <max_threads>2</max_threads>
+      <max_memory_usage>134217728</max_memory_usage>
+      <log_queries>0</log_queries>
+    </default>
+  </profiles>
+</clickhouse>

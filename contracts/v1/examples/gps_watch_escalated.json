@@ -1,0 +1,29 @@
+{
+  "boot_id": "11111111-1111-4111-8111-111111111111:1",
+  "device_id": "11111111-1111-4111-8111-111111111111",
+  "event_id": "abcdefab-6789-4567-8567-abcdefabcdef",
+  "observed_at": "2026-10-18T10:00:00Z",
+  "payload": {
+    "absent_seconds": 60,
+    "accuracy_m": 150.0,
+    "acquisition_seconds": 300,
+    "armed": true,
+    "armed_state_version": 1,
+    "degraded_seconds": 300,
+    "episode_id": "abcdefab-cdef-4abc-8def-abcdefabcdef",
+    "last_fix_age_seconds": 0,
+    "max_accuracy_m": 50.0,
+    "moderate_cooldown_seconds": 3600,
+    "movement_max_accuracy_m": 20.0,
+    "notify_recovery": true,
+    "phase": "escalated",
+    "reason": "severe",
+    "recovery_seconds": 300,
+    "severe_accuracy_m": 100,
+    "severe_seconds": 120,
+    "severity": "severe",
+    "state_version": 1
+  },
+  "schema_version": 1,
+  "type": "gps_watch_alarm"
+}

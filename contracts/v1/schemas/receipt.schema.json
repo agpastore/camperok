@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "device_id": {
+      "format": "uuid",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "reason": {
+      "default": "",
+      "maxLength": 80,
+      "title": "Reason",
+      "type": "string"
+    },
+    "reference_id": {
+      "format": "uuid",
+      "title": "Reference Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "server_time": {
+      "format": "date-time",
+      "title": "Server Time",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "stored",
+        "event_recorded",
+        "rejected",
+        "retryable_error",
+        "state_recorded",
+        "command_result_recorded"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "device_id",
+    "reference_id",
+    "status",
+    "server_time"
+  ],
+  "title": "Receipt",
+  "type": "object"
+}
