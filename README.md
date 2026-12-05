@@ -4,6 +4,8 @@ CamperOk monitora la posizione, gli allarmi e l’impianto elettrico di un campe
 
 Il server è pensato per un’istanza privata. Può gestire più camper e più account, con accesso globale per ogni gestore. Ogni installazione configura il proprio dominio, i provider di notifica e, se necessario, l’origine degli aggiornamenti Android.
 
+È un progetto realizzato da me per uso personale. Non mi assumo alcun tipo di responsabilità per il suo utilizzo.
+
 ## Documentazione
 
 | Documento | Contenuto |
